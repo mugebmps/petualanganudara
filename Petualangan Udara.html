@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Petualangan Udara</title>
+<meta name="claude:search" content="Multimedia pembelajaran interaktif (MPI) IPAS kelas 5 SD tentang sistem pernapasan manusia. Murid membuka menu materi, menekan organ untuk melihat fungsinya, mencoba simulasi inspirasi dan ekspirasi, lalu memainkan empat game: lari di saluran napas, pasang nama organ, pertukaran gas di alveolus, dan duel dua tim. Ada kuis enam soal, refleksi, dan piagam. Tampilannya berwarna koral dengan tokoh molekul oksigen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--koral:#ff8574;--koral2:#ffb8a8;--muda:#ffebe4;--ink:#47102c;--berry:#a31545;--aqua:#007f99;--oksi:#17c3dc;--aqua2:#d5f6fb;--kuning:#ffce3a;--putih:#fff;--benar:#0b6b57;--benar2:#d8f5ea;--salah2:#ffe0dd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--muda);color:var(--ink);font:17px/1.5 Andika,"Trebuchet MS",sans-serif;overflow:hidden}
+h1,h2,h3,.jdl{font-family:Grandstander,"Trebuchet MS",sans-serif;font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(27px,3.6vw,40px)}h3{font-size:21px}p{margin:0 0 12px;max-width:66ch}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:46px;padding:8px 18px;background:var(--putih);touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:4px solid var(--aqua);outline-offset:2px}
+.utama{background:var(--berry);color:#fff;font-weight:700}.utama:hover:not(:disabled){background:#7f0d33}
+svg{display:block;max-width:100%}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#atas{display:flex;align-items:center;gap:8px;padding:8px max(14px,2vw);background:var(--ink);color:#fff}
+#atas .jdl{font-size:19px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#atas button{background:#6b2447;color:#fff;padding:6px 12px;min-height:44px;font-size:15px}
+#atas button:hover{background:#87305b}
+#bintang{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;padding:0 6px}
+#panggung{overflow:auto;overscroll-behavior:contain;position:relative}
+#bawah{display:grid;grid-template-columns:1fr auto auto 1fr;align-items:center;gap:8px;padding:8px max(14px,2vw);background:var(--koral2)}
+#bawah button{white-space:nowrap}#bawah #lanjut{justify-self:end}#bawah #kembali{justify-self:start}
+#kode{font-size:13px;color:#7a3a4e}
+.cover #atas,.cover #bawah{display:none}#app.cover{grid-template-rows:minmax(0,1fr)}
+.hal{max-width:1240px;margin:0 auto;padding:clamp(18px,2.6vw,34px) max(16px,2.6vw) 36px;display:grid;gap:clamp(16px,2vw,26px)}
+.dua{display:grid;gap:clamp(16px,2vw,28px);align-items:start}
+@media(min-width:860px){.dua{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.dua.balik{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}}
+.gambar{background:var(--koral2);border-radius:26px;overflow:hidden;position:relative}
+.gambar>svg{width:100%;height:auto;max-height:66vh;margin:auto}
+.panel{background:var(--putih);border-radius:22px;padding:clamp(16px,2vw,24px)}
+.panel>:last-child{margin-bottom:0}
+.tugas{background:var(--aqua2)}
+.baris{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pilihan{display:grid;gap:10px;margin:12px 0}
+.pilihan button{background:#fff;border:3px solid #f0b9ab;text-align:left}
+.pilihan button:hover:not(:disabled){border-color:var(--aqua)}
+.pilihan .ok,.chip.ok,.slot.ok{background:var(--benar2);border-color:var(--benar);opacity:1}
+.pilihan .no{background:var(--salah2);border-color:var(--berry);opacity:1}
+.umpan{border-radius:16px;padding:12px 16px 12px 48px;margin:12px 0 0;position:relative;background:var(--muda)}
+.umpan:empty{display:none}
+.umpan.ya{background:var(--benar2)}.umpan.tidak{background:var(--salah2)}
+.umpan.ya::before,.umpan.tidak::before{position:absolute;left:14px;top:12px;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;color:#fff;font-weight:700;font-size:16px}
+.umpan.ya::before{content:"✓";background:var(--benar)}.umpan.tidak::before{content:"!";background:var(--berry)}
+.chip{background:var(--aqua);color:#fff;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid transparent;padding:6px 16px}
+.chip.pilih{outline:4px solid var(--kuning);outline-offset:1px}
+.chip.hantu{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 8px 18px #47102c55}
+.chip.pakai{visibility:hidden}
+.slot{display:inline-grid;place-items:center;min-width:128px;min-height:46px;border:3px dashed var(--berry);border-radius:14px;background:#fff;padding:4px 12px;font-weight:700;vertical-align:middle;cursor:pointer}
+.slot.ok{border-style:solid;color:var(--benar)}
+.goyang{animation:goyang .35s}
+@keyframes goyang{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.lab{cursor:pointer}.lab rect{fill:#fff;stroke:var(--ink);stroke-width:2}.lab text{font-family:Andika,sans-serif;font-weight:700;fill:var(--ink)}
+.lab:hover rect,.lab.aktif rect{fill:var(--kuning)}.lab.sudah:not(.aktif) rect{fill:var(--aqua2)}
+.gl{stroke:var(--ink);stroke-width:2.5;fill:none}
+table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:2px solid #f6cfc4;text-align:left;vertical-align:middle}
+input[type=number],input[type=text],textarea{width:100%;border:3px solid #f0b9ab;border-radius:12px;padding:8px 12px;background:#fff;min-height:46px}
+textarea{min-height:84px;resize:vertical}
+input[type=range]{width:100%;height:44px;accent-color:var(--berry)}
+.tutup{position:absolute;inset:0;background:#47102ccc;display:grid;place-items:center;padding:14px;overflow:auto}
+.tutup>div{background:#fff;border-radius:24px;padding:20px 24px;max-width:480px;text-align:center}
+.tutup p{margin-inline:auto}
+.btg{display:flex;justify-content:center;gap:4px;margin:6px 0 10px}
+@media(max-width:620px){body{font-size:16px}#atas{gap:6px}#atas .jdl{display:none}#bintang{margin-right:auto}#atas button span{display:none}#atas button{padding:6px 12px;white-space:nowrap}#kode,#tamat span{display:none}#bawah{display:flex;justify-content:space-between;gap:4px;padding:8px 10px}#bawah button{padding:8px 9px;font-size:14px}h3{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* sampul */
+.sampul{min-height:100%;background:var(--koral);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:end;overflow:hidden;position:relative}
+.sampul .kata{align-self:center;padding:30px 0 30px max(24px,6vw);position:relative;z-index:1}
+.sampul h1{font-size:clamp(40px,6.4vw,84px);line-height:.95}
+.sampul .sub{font:700 clamp(18px,2vw,25px)/1.25 Andika,sans-serif;margin:14px 0 18px}
+.sampul .kt{background:#fff;border-radius:22px 22px 22px 4px;padding:14px 18px;max-width:430px;margin-bottom:20px}
+.sampul .utama{font:800 24px Grandstander,sans-serif;padding:14px 34px 10px;min-height:60px;border-radius:20px}
+.sampul>svg{width:100%;height:min(100vh,100%);align-self:end}
+.sampul small{display:block;margin-top:18px;font-size:14px}
+@media(max-width:760px){.sampul{grid-template-columns:1fr;grid-template-rows:auto 1fr}.sampul .kata{padding:26px 20px 0}.sampul>svg{height:auto;max-height:none}.sampul h1{font-size:46px}}
+
+/* menu */
+.ubin{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.ubin button{background:#fff;border-radius:24px;padding:14px;display:grid;justify-items:center;align-content:center;gap:6px;font:800 19px/1.1 Grandstander,sans-serif;text-align:center;min-height:clamp(132px,24vh,230px);transition:transform .15s}
+.ubin button:hover,.kartu:hover{transform:translateY(-4px)}
+.ubin button small{font:16px/1.4 Andika,sans-serif;display:block;margin-top:8px}
+.ubin svg{width:clamp(74px,9vw,104px);height:clamp(62px,11vh,84px)}
+.ubin .besar{grid-column:span 3;grid-template-columns:auto 1fr;justify-items:start;text-align:left;font-size:clamp(25px,3vw,36px);min-height:clamp(178px,34vh,330px);padding:14px 22px;align-items:center;column-gap:18px;overflow:hidden}
+.ubin .besar svg{width:clamp(110px,18vw,250px);height:clamp(130px,28vh,260px)}
+.ubin .bm{background:var(--ink);color:#fff}.ubin .bg{background:var(--berry);color:#fff}
+@media(max-width:760px){.ubin .besar{grid-column:span 6;min-height:130px}.ubin .besar svg{height:104px;width:100px}.ubin button{grid-column:span 3;min-height:112px}}
+.koral{background:var(--koral);min-height:100%}
+.kisi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:16px}
+.kartu{background:#fff;border-radius:22px;padding:0;overflow:hidden;text-align:left;display:grid;grid-template-rows:150px 1fr;transition:transform .15s;position:relative}
+.kartu>svg{width:100%;height:150px;background:var(--koral2)}
+.kartu div{padding:12px 16px 16px}.kartu b{font:800 20px/1.15 Grandstander,sans-serif;display:block;margin-bottom:4px}
+.kartu .cek{position:absolute;right:10px;top:10px;background:var(--benar);color:#fff;font-size:14px;font-weight:700;border-radius:12px;padding:3px 10px}
+
+/* game */
+.arena{position:relative;border-radius:24px;overflow:hidden;background:var(--koral2)}
+.arena canvas{display:block;width:100%;height:min(clamp(250px,calc(100vh - 338px),600px),84vw);touch-action:none}
+.arena .tutup{border-radius:24px}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-weight:700}
+.hud svg{display:inline-block;vertical-align:-5px}
+.lintas{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:14px}.lintas i{font-style:normal;padding:2px 10px;border-radius:10px;background:#fff}
+.lintas .lewat{background:var(--aqua2)}.lintas .kini{background:var(--kuning)}
+.kendali{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kendali button{min-height:58px;font-weight:700}
+.sortir{display:grid;grid-template-rows:auto auto}
+.tubuh2{display:grid;gap:18px}@media(min-width:860px){.tubuh2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.tubuh2 .gambar>svg{max-height:74vh}
+.nampan{display:flex;flex-wrap:wrap;gap:10px}
+.sl rect{fill:#fff;stroke:var(--berry);stroke-width:3;stroke-dasharray:7 6}.sl{cursor:pointer}.sl text{font-family:Andika,sans-serif;font-weight:700;fill:var(--ink)}
+.sl.ok rect:not(.kena){fill:var(--benar2);stroke:var(--benar);stroke-dasharray:none}.sl .kena{fill:transparent;stroke:none}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.6vw,20px)}
+.tim{border-radius:24px;padding:clamp(10px,1.6vw,20px);display:grid;gap:10px;justify-items:center;text-align:center;align-content:start}
+.tim.a{background:var(--aqua2)}.tim.b{background:var(--koral2)}
+.tim svg{width:min(100%,210px);height:clamp(90px,17vh,170px)}
+.tim .pilihan{width:100%;margin:0}.tim .pilihan button{text-align:center;padding:8px 6px;font-weight:700}
+.tim.kunci{opacity:.62}
+.soal{background:var(--ink);color:#fff;border-radius:22px;padding:16px 22px;text-align:center;font:800 clamp(20px,2.8vw,32px)/1.2 Grandstander,sans-serif;min-height:78px;display:grid;place-items:center}
+.piagam{background:#fff;border-radius:28px;padding:clamp(18px,3vw,38px);border:10px solid var(--kuning);display:grid;gap:14px;justify-items:center;text-align:center}
+.piagam p{margin:0 auto}
+.medali{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:640px}
+.medali div{font-size:15px;line-height:1.25;display:grid;justify-items:center;gap:4px}.medali .belum{opacity:.38}
+@media(max-width:760px){.arena .tutup{position:fixed;inset:60px 0 62px;border-radius:0;z-index:5}#ps{width:150%!important;max-width:none;margin-left:-25%!important;max-height:none!important}.tubuh2{gap:10px}.tubuh2 .gambar>svg{max-height:44vh}.tubuh2 .panel{padding:12px 14px}.tubuh2 .nampan{gap:6px}.tubuh2 .chip{min-height:38px;padding:2px 10px;font-size:15px;border-radius:12px}}
+@media(max-width:620px){.padat{grid-template-columns:1fr 1fr!important;gap:10px}.padat .kartu{grid-template-rows:104px 1fr;font-size:15px}.padat .kartu>svg{height:104px}.padat .kartu div{padding:10px 12px 12px}.padat .kartu b{font-size:17px}}
+@media(max-width:560px){.medali{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="app" class="cover">
+  <header id="atas">
+    <div class="jdl">Petualangan Udara</div>
+    <div id="bintang" title="Bintang yang terkumpul"></div>
+    <button id="dengar" type="button" aria-label="Dengarkan teks"><svg style="display:inline;vertical-align:-4px" width="20" height="20" viewBox="0 0 20 20"><path d="M2 7h4l5-4v14l-5-4H2z" fill="currentColor"/><path d="M14 6q3 4 0 8M16.500 4q4 6 0 12" stroke="currentColor" stroke-width="1.800" fill="none"/></svg> <span>Dengarkan</span></button>
+    <button id="suara" type="button" aria-pressed="true">Bunyi: ya</button>
+    <button id="penuh" type="button" aria-label="Layar penuh"><svg style="display:inline;vertical-align:-3px" width="18" height="18" viewBox="0 0 18 18"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5" stroke="currentColor" stroke-width="2.200" fill="none"/></svg> <span>Layar penuh</span></button>
+  </header>
+  <main id="panggung" tabindex="-1"></main>
+  <nav id="bawah" aria-label="Navigasi halaman">
+    <button id="kembali" type="button">Sebelumnya</button>
+    <button id="kemenu" type="button">Menu</button>
+    <button id="tamat" type="button">Selesai</button>
+    <button id="lanjut" type="button" class="utama">Selanjutnya</button>
+  </nav>
+</div>
+<script>
+{
+/* ---------- Alat bantu ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const acak=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Tokoh (kotak 100 x 80) ---------- */
+const mata=(x1,x2,y,r=5)=>`<g fill="#47102c"><circle cx="${x1}" cy="${y}" r="${r}"/><circle cx="${x2}" cy="${y}" r="${r}"/></g><g fill="#fff"><circle cx="${x1+1.6}" cy="${y-1.8}" r="${r*.36}"/><circle cx="${x2+1.6}" cy="${y-1.8}" r="${r*.36}"/></g>`;
+const OKSI=`<circle cx="68" cy="38" r="24" fill="#0a96b0"/><path d="M58 17a24 24 0 0 1 32 12a30 30 0 0 0-32-12" fill="#8be9f5"/>
+<circle cx="38" cy="43" r="30" fill="#17c3dc"/><path d="M14 58a30 30 0 0 0 53-6a36 36 0 0 1-53 6" fill="#0a96b0" opacity=".55"/><ellipse cx="27" cy="25" rx="10" ry="5" fill="#fff" opacity=".75" transform="rotate(-32 27 25)"/>
+${mata(30,49,40)}<path d="M31 51q9 11 18 0z" fill="#47102c"/><circle cx="22" cy="50" r="4" fill="#ff8574" opacity=".8"/><circle cx="57" cy="50" r="4" fill="#ff8574" opacity=".8"/>`;
+const KARBO=`<circle cx="17" cy="42" r="16" fill="#0a96b0"/><circle cx="83" cy="42" r="16" fill="#0a96b0"/><circle cx="50" cy="42" r="27" fill="#7a5274"/><path d="M28 57a27 27 0 0 0 47-3a34 34 0 0 1-47 3" fill="#50304c"/><ellipse cx="40" cy="26" rx="8" ry="4" fill="#fff" opacity=".5" transform="rotate(-30 40 26)"/>
+${mata(41,59,40,4.6)}<path d="M43 53q7 5 14 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const DEBU=`<path d="M22 24l8 4 4-12 8 8 10-12 4 13 12-6-1 13 13 2-9 9 9 9-13 3 2 13-13-6-5 13-9-9-9 8-3-13-14 3 5-12-12-6 11-8z" fill="#9c7a5c"/><path d="M30 34q18-14 38 0q6 20-10 30q-24 6-30-10z" fill="#b99a7a"/>${mata(41,59,42,4.6)}<path d="M42 57q8-7 16 0" stroke="#47102c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const KUMAN=`<g stroke="#5c8527" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M50 40L${50+36*Math.cos(a*Math.PI/180)} ${40+36*Math.sin(a*Math.PI/180)}"/>`).join('')}</g><g fill="#5c8527">${[0,45,90,135,180,225,270,315].map(a=>`<circle cx="${50+36*Math.cos(a*Math.PI/180)}" cy="${40+36*Math.sin(a*Math.PI/180)}" r="5"/>`).join('')}</g><circle cx="50" cy="40" r="25" fill="#93c447"/><path d="M29 54a25 25 0 0 0 43-3a30 30 0 0 1-43 3" fill="#5c8527"/>${mata(42,59,38,4.8)}<path d="M36 29l10 5M66 29l-10 5" stroke="#47102c" stroke-width="3" stroke-linecap="round"/><path d="M42 53q8-7 17 0" stroke="#47102c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const ASAP=`<path d="M18 62a16 16 0 0 1 2-31a22 22 0 0 1 40-10a18 18 0 0 1 24 20a14 14 0 0 1-4 24z" fill="#6f6672"/><path d="M24 58a12 12 0 0 1 3-21a18 18 0 0 1 32-6a14 14 0 0 1 14 14z" fill="#928897"/>${mata(41,59,42,4.6)}<path d="M36 32l10 4M65 32l-10 4" stroke="#47102c" stroke-width="3" stroke-linecap="round"/><path d="M43 56q7-6 15 0" stroke="#47102c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const sv=(isi,vb='0 0 100 80',x='')=>`<svg viewBox="${vb}" ${x} aria-hidden="true">${isi}</svg>`;
+const BTG=(on,u=26)=>`<svg width="${u}" height="${u}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.200 6.800 7.300 1-5.300 5.200 1.300 7.400L12 18.300 5.500 21.900l1.300-7.400L1.500 9.300l7.300-1z" fill="${on?'#ffce3a':'#ead2cb'}" stroke="#47102c" stroke-width="1.200" stroke-linejoin="round"/></svg>`;
+const HATI=on=>`<svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C2 13 1 9 1 6.500A5.500 5.500 0 0 1 12 5a5.500 5.500 0 0 1 11 1.500C23 9 22 13 12 21z" fill="${on?'#e2335c':'#e9cfc8'}"/></svg>`;
+
+/* ---------- Tubuh lengkap (kotak 600 x 760): kepala tampak samping, dada tampak depan ---------- */
+const cincin=(y1,y2,x=299,l=30)=>{let s='';for(let y=y1;y<y2;y+=13)s+=`<path d="M${x-l/2+1} ${y}q${l/2-1} 6 ${l-2} 0" stroke="#fff" stroke-width="4.500" opacity=".75" fill="none"/>`;return s};
+const GEL=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6-60L-3-30" stroke="#d9557a" stroke-width="13"/>${[[-26,-16,21],[16,-24,20],[30,8,20],[-34,18,20],[-4,6,24],[-12,36,20],[20,34,20]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#ffb3ad" stroke="#d9557a" stroke-width="3"/><path d="M${a-r*.5} ${b-r*.4}a${r*.7} ${r*.7} 0 0 1 ${r*.7}-${r*.3}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}<path d="M-56-6C-40 40-10 4 4 28S40 60 54 20" stroke="#c4213f" stroke-width="5" fill="none"/><path d="M-50-26C-20-44 4 12 26-6S50-30 52-8" stroke="#5a49a8" stroke-width="4.500" fill="none"/></g>`;
+const BADAN=`<path d="M328 30C228 20 173 70 170 140C168 160 162 172 150 192C138 212 128 224 134 232C138 240 154 240 162 242C160 252 154 258 156 266C158 272 166 274 168 276C162 280 158 288 162 294C166 300 170 302 170 308C168 320 168 336 186 344C208 350 238 344 254 350C262 366 262 384 256 400C240 424 150 420 96 452C60 474 48 540 44 620L40 770L560 770L556 620C552 540 540 474 504 452C460 424 420 424 408 400C400 370 408 346 428 310C463 260 468 200 458 150C446 70 398 34 328 30Z" fill="#ffd9b8"/>
+<path d="M328 30C228 20 173 70 170 140C190 96 250 96 300 100C360 110 380 150 384 200C392 260 410 270 430 306C463 260 468 200 458 150C446 70 398 34 328 30Z" fill="#3a1626"/>
+<path d="M408 400C400 370 408 346 428 310C410 300 396 330 384 352C376 380 384 420 420 430C460 434 490 446 504 452C460 424 420 424 408 400Z" fill="#f2b98f"/>
+<ellipse cx="206" cy="160" rx="8" ry="6" fill="#47102c"/><path d="M188 142q16-10 30-2" stroke="#3a1626" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const NAPAS_ATAS=`<path d="M172 282C208 262 258 262 283 270C293 290 283 306 258 312C228 318 198 306 170 290Z" fill="#c94a5c"/><path d="M186 296C210 272 262 276 282 292C280 306 262 312 250 312C222 316 200 306 186 296Z" fill="#ef8a90"/>
+<path d="M322 300C330 330 326 372 324 408L322 480" stroke="#d6a07e" stroke-width="11" fill="none"/>
+<g id="o-hidung" class="org"><path d="M142 231C160 200 208 180 253 182C293 184 312 200 318 225L282 238C238 242 188 242 142 231Z" fill="#f0697a"/><path d="M196 214q40-14 82-4M190 226q46-10 92 0M214 202q32-9 60-2" stroke="#ffc2c0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M150 229l6-9M160 230l5-10M170 232l4-10" stroke="#3a1626" stroke-width="2.500"/></g>
+<g id="o-faring" class="org"><path d="M302 205C324 212 330 235 328 265C326 295 320 315 316 336L283 336C290 315 294 290 291 270C288 250 290 225 302 205Z" fill="#e0567c"/></g>
+<g id="o-laring" class="org"><path d="M282 335L318 335L315 380L284 380C284 366 272 362 273 350Z" fill="#8d3f86"/><path d="M284 358h30M286 366h28" stroke="#fff" stroke-width="3.500" opacity=".85"/><path d="M280 334q-4-14 8-20" stroke="#ffb3ad" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+const NAPAS_BAWAH=`<g id="o-paru" class="org"><path d="M268 452C232 430 176 462 152 540C132 604 128 660 142 690C150 704 190 694 224 676C250 664 268 662 272 644C278 610 274 570 270 540C268 510 276 476 268 452Z" fill="#ff8f8a"/><path d="M330 452C366 430 422 462 446 540C466 604 470 660 456 690C448 704 408 694 384 676C372 664 380 640 360 622C340 606 326 590 328 540C330 510 322 476 330 452Z" fill="#ff8f8a"/>
+<path d="M152 540C132 604 128 660 142 690C150 704 190 694 224 676C180 680 150 640 152 540Z" fill="#ee6f74"/><path d="M446 540C466 604 470 660 456 690C448 704 408 694 384 676C430 680 450 630 446 540Z" fill="#ee6f74"/>
+<path d="M150 562C190 556 230 572 271 566M138 646C180 604 230 592 273 604M334 482C380 540 430 590 462 640" stroke="#fff" stroke-width="3" opacity=".7" fill="none"/></g>
+<g id="o-bronkiolus" class="org" fill="none" stroke="#b02a62" stroke-linecap="round"><g stroke-width="6"><path d="M236 548C214 570 196 590 184 622M240 548C240 580 236 610 226 640M232 540C214 530 200 524 190 506"/><path d="M362 548C384 570 402 590 414 622M360 552C366 576 380 600 392 640M366 540C384 530 398 524 408 506"/></g><g stroke-width="3.500"><path d="M206 580C188 584 176 594 164 606M194 602C200 620 196 640 188 654M238 594C250 606 256 618 256 632M210 526C204 516 206 500 212 488M196 512C186 516 178 526 174 540"/><path d="M392 580C410 584 422 594 434 606M404 602C400 620 404 640 412 654M376 592C366 600 372 606 380 616M388 526C394 516 392 500 386 488M402 512C412 516 420 526 424 540"/></g></g>
+<g id="o-bronkus" class="org"><path d="M299 494C290 522 262 524 238 548M299 494C308 522 336 524 360 548" stroke="#d9557a" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M283 516l9 12M268 526l7 14M253 533l7 13M315 516l-9 12M330 526l-7 14M345 533l-7 13" stroke="#fff" stroke-width="4" opacity=".7"/></g>
+<g id="o-trakea" class="org"><path d="M284 380H314V500Q299 512 284 500Z" fill="#e8899c"/>${cincin(388,498)}</g>
+<g id="o-diafragma" class="org"><path d="M108 730C140 704 215 694 240 680C265 664 285 672 299 676C313 672 333 664 358 680C383 694 458 704 490 730" stroke="#a31545" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M112 725C142 701 216 690 241 675C265 660 285 668 299 671" stroke="#e0567c" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+<g id="o-alveolus" class="org"><path d="M436 608L470 590" stroke="#47102c" stroke-width="2.500" stroke-dasharray="5 5"/><circle cx="436" cy="608" r="7" fill="none" stroke="#47102c" stroke-width="2.500"/><circle cx="526" cy="590" r="62" fill="#fff" stroke="#47102c" stroke-width="4"/>${GEL(526,594,.86)}</g>`;
+const TUBUH=BADAN+NAPAS_ATAS+NAPAS_BAWAH;
+
+/* Paru-paru sederhana untuk ikon, sampul, dan duel (kotak 200 x 190) */
+const PARU=(w1='#ff6f73',w2='#d9486a')=>`<path d="M100 4V84M100 80Q96 100 66 108M100 80Q104 100 134 108" stroke="#e8899c" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M93 16h14M93 30h14M93 44h14M93 58h14" stroke="#fff" stroke-width="4"/>
+<path d="M82 42C48 34 14 88 8 150C6 184 22 188 46 176C70 166 86 166 88 146C92 110 92 60 82 42Z" fill="${w1}"/><path d="M118 42C152 34 186 88 192 150C194 184 178 188 154 176C134 168 142 148 126 138C108 126 108 60 118 42Z" fill="${w1}"/>
+<path d="M8 150C6 184 22 188 46 176C24 172 16 150 26 104C16 118 10 134 8 150ZM192 150C194 184 178 188 154 176C176 172 184 150 174 104C184 118 190 134 192 150Z" fill="${w2}"/>
+<g stroke="#fff" fill="none" stroke-linecap="round" opacity=".85"><path d="M88 96Q62 104 50 134M66 106Q50 100 44 84M60 114Q70 130 68 146" stroke-width="5"/><path d="M112 96Q138 104 150 134M134 106Q150 100 156 84M140 114Q132 126 134 136" stroke-width="5"/></g>`;
+
+/* Anak: duduk, jalan, lari (kotak 200 x 240) */
+const ANAK=(pose,k={baju:'#0a96b0'})=>{const P={
+ duduk:{t:'M100 108L100 168',l:['M100 168L146 172L146 214','M100 170L132 180L130 218'],a:['M100 122L120 148L142 160','M100 122L84 148L96 170'],h:[100,68],kur:`<path d="M58 176h72v8H58zM64 184v36M122 184v36M60 178V120" stroke="#7f0d33" stroke-width="8" fill="none"/>`},
+ jalan:{t:'M100 108L100 164',l:['M100 164L122 192L134 220','M100 164L86 194L66 216'],a:['M100 122L82 144L74 166','M100 122L122 142L136 156'],h:[102,68],kur:''},
+ lari:{t:'M106 108L92 162',l:['M92 162L128 172L122 208','M92 162L74 190L34 188'],a:['M106 120L78 132L60 112','M106 120L130 142L154 122'],h:[116,68],kur:`<path d="M12 96h34M4 122h28M14 146h26" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`}}[pose];
+ return `<ellipse cx="96" cy="226" rx="66" ry="8" fill="#47102c" opacity=".18"/>${P.kur}<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${P.a[1]}" stroke="#d99a70" stroke-width="13"/><path d="${P.l[1]}" stroke="#5a1f3c" stroke-width="18"/><path d="${P.l[0]}" stroke="#7a2c52" stroke-width="18"/><path d="${P.t}" stroke="${k.baju}" stroke-width="46"/><path d="${P.a[0]}" stroke="#f2b58a" stroke-width="13"/></g>
+ <g class="paru" style="transform-box:fill-box;transform-origin:50% 30%" ><svg x="${P.h[0]-24-(pose=='lari'?10:0)}" y="106" width="46" height="46" viewBox="0 0 200 190">${PARU('#ffd0c8','#ffb0a8')}</svg></g>
+ <circle cx="${P.h[0]}" cy="${P.h[1]}" r="33" fill="#f2b58a"/><path d="M${P.h[0]-35} ${P.h[1]+2}a35 35 0 0 1 68-12q-20 2-32-8q-14 14-36 20z" fill="#3a1626"/><circle cx="${P.h[0]+8}" cy="${P.h[1]+4}" r="4" fill="#47102c"/><circle cx="${P.h[0]+24}" cy="${P.h[1]+4}" r="4" fill="#47102c"/><path d="M${P.h[0]+6} ${P.h[1]+15}q10 ${pose=='lari'?13:8} 19 0z" fill="#47102c"/>`};
+
+/* Sampul: penjelajah kecil dengan dada tembus pandang */
+const SAMPUL=`<svg viewBox="0 0 680 640" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Anak penjelajah bertopi. Dadanya tembus pandang sehingga trakea, bronkus, dan paru-paru terlihat. Panah biru masuk ke hidung, panah abu-abu keluar dari hidung.">
+<circle cx="350" cy="330" r="292" fill="#ffa593"/><circle cx="350" cy="330" r="226" fill="#ffbcad"/>
+<path d="M-40 640C40 540 160 560 240 600S520 520 720 600V660H-40Z" fill="#f0665c"/>
+<path d="M544 640C566 600 596 556 606 500" stroke="#7f0d33" stroke-width="54" stroke-linecap="round" fill="none"/><circle cx="610" cy="462" r="30" fill="#f2b58a"/><path d="M592 446l-14-26M604 436l-4-32M620 438l8-30M632 452l20-18" stroke="#f2b58a" stroke-width="14" stroke-linecap="round"/>
+<path d="M156 660C156 520 212 476 286 458H414C488 476 544 520 544 660Z" fill="#fff" opacity=".93"/><path d="M312 380h76v70q-38 36-76 0z" fill="#dd9767"/>
+<path d="M262 660C258 560 268 500 300 462H400C432 500 442 560 438 660Z" fill="#fff2ec"/>
+<svg x="246" y="446" width="208" height="198" viewBox="0 0 200 190"><g class="nafas">${PARU()}</g></svg>
+<path d="M341 404h18v60h-18z" fill="#e8899c"/><path d="M341 412h18M341 424h18M341 436h18M341 448h18" stroke="#fff" stroke-width="4"/>
+<path d="M156 660C156 520 212 476 286 458C270 520 250 590 250 660Z" fill="#a31545"/><path d="M544 660C544 520 488 476 414 458C430 520 450 590 450 660Z" fill="#a31545"/><path d="M286 458C270 520 250 590 250 660H234C236 590 256 520 286 458ZM414 458C430 520 450 590 450 660H466C464 590 444 520 414 458Z" fill="#7f0d33"/><path d="M186 560h42v46h-42zM472 560h42v46h-42z" fill="#7f0d33"/><path d="M186 560h42v12h-42zM472 560h42v12h-42z" fill="#c43a66"/>
+<circle cx="238" cy="306" r="22" fill="#dd9767"/><circle cx="462" cy="306" r="22" fill="#dd9767"/>
+<path d="M240 270C240 190 460 190 460 270C468 350 430 412 350 412S232 350 240 270Z" fill="#f2b58a"/><path d="M446 250C466 340 430 412 350 412C410 392 440 340 430 240Z" fill="#dd9767" opacity=".55"/>
+<path d="M236 262C246 214 454 214 464 262C440 246 420 258 400 244C376 262 340 242 316 258C290 246 262 250 236 262Z" fill="#3a1626"/>
+<path d="M180 226C240 190 460 190 520 226C530 244 440 258 350 258S170 244 180 226Z" fill="#c99a3f"/><path d="M180 222C240 186 460 186 520 222C528 236 440 246 350 246S172 236 180 222Z" fill="#ffd879"/><path d="M246 208C244 96 456 96 454 208C420 222 280 222 246 208Z" fill="#ffe3a0"/><path d="M454 208C456 140 420 122 392 124C424 150 420 190 410 217C430 215 444 212 454 208Z" fill="#e6b95a"/><path d="M247 186C290 202 410 202 453 186L454 210C420 224 280 224 246 210Z" fill="#a31545"/>
+<ellipse cx="304" cy="306" rx="13" ry="16" fill="#47102c"/><ellipse cx="396" cy="306" rx="13" ry="16" fill="#47102c"/><circle cx="309" cy="300" r="5" fill="#fff"/><circle cx="401" cy="300" r="5" fill="#fff"/><path d="M286 280q16-12 34-4M380 276q18-8 34 4" stroke="#3a1626" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M334 336q16 14 32 0" stroke="#b96f45" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M314 362q36 40 72 0z" fill="#47102c"/><path d="M328 376q22 14 44 0q-22-8-44 0z" fill="#ff8574"/><circle cx="276" cy="346" r="15" fill="#ff8574" opacity=".55"/><circle cx="424" cy="346" r="15" fill="#ff8574" opacity=".55"/>
+<path d="M20 196C100 150 170 300 312 340" stroke="#17c3dc" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="2 30" class="alir"/><path d="M298 320l32 22l-38 12z" fill="#17c3dc"/>
+<path d="M376 342C500 330 560 250 640 250" stroke="#8a7a88" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="2 30" class="alir"/><path d="M632 230l34 20l-34 20z" fill="#8a7a88"/>
+<svg x="66" y="150" width="140" height="112" viewBox="0 0 100 80"><g class="apung">${OKSI}</g></svg><svg x="10" y="262" width="92" height="74" viewBox="0 0 100 80"><g class="apung">${OKSI}</g></svg><svg x="520" y="152" width="124" height="100" viewBox="0 0 100 80"><g class="apung">${KARBO}</g></svg></svg>`;
+
+/* Ikon menu */
+const IK={
+panduan:sv('<circle cx="50" cy="40" r="35" fill="#0a96b0"/><circle cx="50" cy="40" r="27" fill="#fff"/><path d="M50 17l9 23-9 23-9-23z" fill="#a31545"/><path d="M41 40h18l-9 23z" fill="#47102c"/><circle cx="50" cy="40" r="4" fill="#ffce3a"/>'),
+tujuan:sv('<circle cx="46" cy="44" r="32" fill="#ff8574"/><circle cx="46" cy="44" r="22" fill="#fff"/><circle cx="46" cy="44" r="12" fill="#a31545"/><path d="M46 44L82 12" stroke="#47102c" stroke-width="5"/><path d="M76 4l4 12 13 3-13 8-9-7z" fill="#ffce3a"/>'),
+lab:sv('<path d="M30 26h40l8 14v34H22V40z" fill="#d5f6fb" stroke="#0a96b0" stroke-width="4"/><path d="M50 4v24M50 28q-12 4-14 14M50 28q12 4 14 14" stroke="#ffce3a" stroke-width="6" fill="none"/><ellipse cx="37" cy="54" rx="11" ry="14" fill="#e2335c"/><ellipse cx="63" cy="54" rx="11" ry="14" fill="#e2335c"/><path d="M20 74h60" stroke="#a31545" stroke-width="7" stroke-linecap="round"/>'),
+kuis:sv('<path d="M10 10h80v48H56L40 76V58H10z" fill="#ffce3a"/><path d="M38 28q2-10 13-10t12 10q0 7-11 11v5" stroke="#47102c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="52" cy="52" r="4" fill="#47102c"/>'),
+refleksi:sv('<path d="M22 6h52v68H22z" fill="#0a96b0"/><path d="M30 6h48v68H30z" fill="#fff" stroke="#0a96b0" stroke-width="3"/><path d="M40 24h28M40 36h28M40 48h18" stroke="#f0b9ab" stroke-width="5" stroke-linecap="round"/><path d="M62 66l24-32 8 6-24 32-10 3z" fill="#a31545"/>'),
+referensi:sv('<path d="M14 56h72v16H14z" fill="#a31545"/><path d="M22 38h64v16H22z" fill="#0a96b0"/><path d="M12 20h66v16H12z" fill="#ffce3a"/><path d="M20 60h50M28 42h46M18 24h46" stroke="#fff" stroke-width="4"/>')};
+const MED={
+lari:sv(`<g transform="translate(14 14) scale(.7)">${OKSI}</g><path d="M2 26h16M0 42h12M4 58h14" stroke="#ffce3a" stroke-width="6" stroke-linecap="round"/>`),
+pasang:sv(TUBUH,'60 330 480 420'),
+alveolus:sv(GEL(50,42,.62)),
+duel:sv(`<svg x="0" y="6" width="50" height="66" viewBox="0 0 200 190">${PARU('#17c3dc','#0a96b0')}</svg><svg x="50" y="6" width="50" height="66" viewBox="0 0 200 190">${PARU()}</svg>`)};
+
+/* Label bergaris pada gambar */
+const label=(id,teks,x,y,tx,ty,u)=>{const w=teks.length*u*.6+u*1.3,h=u*1.9;const gx=tx<x?x:tx>x+w?x+w:x+w/2,gy=(ty>y&&ty<y+h)||tx<x||tx>x+w?y+h/2:ty<y?y:y+h;
+return `<path class="gl" d="M${gx} ${gy}L${tx} ${ty}"/><circle cx="${tx}" cy="${ty}" r="${u*.3}" fill="#ffce3a" stroke="#47102c" stroke-width="2"/><g class="lab" data-org="${id}" role="button" tabindex="0" aria-label="${teks}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2.6}"/><text x="${x+w/2}" y="${y+h*.66}" font-size="${u}" text-anchor="middle">${teks}</text></g>`};
+/* ---------- Keadaan ---------- */
+const KOSONG=()=>({hal:'cover',selesai:{},game:{},kuis:{i:0,pertama:{},benar:{}},obs:{a:'',b:'',c:''},ref:{a:'',b:'',c:''},nama:'',bunyi:true});
+let S=KOSONG();
+const simpan=()=>{try{localStorage.setItem('petualangan-udara',JSON.stringify(S))}catch(e){}};
+const AKT=['pemantik','atas','bawah','jalur','napas','sehat','coba','lab'],GAME=['lari','pasang','alveolus','duel'];
+const TOTAL=AKT.length+GAME.length*3+6;
+const nilaiKuis=()=>Object.values(S.kuis.pertama).filter(Boolean).length;
+const jumlah=()=>AKT.filter(a=>S.selesai[a]).length+GAME.reduce((n,g)=>n+(S.game[g]||0),0)+nilaiKuis();
+const lukisBintang=()=>{$('#bintang').innerHTML=BTG(true,22)+`<b>${jumlah()} dari ${TOTAL}</b>`};
+const tuntas=id=>{if(!S.selesai[id]){S.selesai[id]=true;lukisBintang();simpan()}};
+const nilaiGame=(id,n)=>{S.game[id]=Math.max(S.game[id]||0,n);lukisBintang();simpan()};
+
+/* ---------- Bunyi dan suara ---------- */
+let AC=null;
+const nada=(f,d=.12,t=0,tp='sine',v=.14)=>{if(!S.bunyi)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}};
+const bBenar=()=>{nada(660,.12);nada(880,.2,.1)},bSalah=()=>{nada(220,.18,0,'triangle');nada(175,.22,.13,'triangle')},bAmbil=()=>nada(990,.08,0,'sine',.08),bMenang=()=>[523,659,784,1047].forEach((f,i)=>nada(f,.24,i*.13));
+const diam=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const bacakan=()=>{const ada='speechSynthesis' in window,su=ada&&speechSynthesis.getVoices().find(v=>/^(id|in)([-_]|$)/i.test(v.lang));
+ if(!ada||!su){kabar('Perangkat ini belum punya suara bahasa Indonesia. Teksnya bisa dibaca bersama, ya.');return}
+ if(speechSynthesis.speaking){diam();return}
+ const u=new SpeechSynthesisUtterance($$('.baca').map(e=>e.textContent.trim()).join('. ')||$('h2')?.textContent||'');u.voice=su;u.lang=su.lang;u.rate=.92;speechSynthesis.speak(u)};
+let jamKabar;const kabar=t=>{let k=$('#kabar');if(!k){k=document.createElement('div');k.id='kabar';k.setAttribute('role','status');k.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#47102c;color:#fff;border-radius:16px;padding:12px 20px;z-index:60;width:max-content;max-width:88vw;text-align:center';document.body.append(k)}k.textContent=t;k.hidden=false;clearTimeout(jamKabar);jamKabar=setTimeout(()=>k.hidden=true,4200)};
+
+/* ---------- Umpan balik dan seret-lepas ---------- */
+const umpan=(el,ok,t)=>{el.className='umpan '+(ok?'ya':'tidak');el.setAttribute('role','status');el.textContent=t;ok?bBenar():bSalah();el.scrollIntoView({block:'nearest',behavior:tenang?'auto':'smooth'})};
+const goyang=el=>{el.classList.remove('goyang');void el.getBoundingClientRect();el.classList.add('goyang')};
+/* Chip bisa diseret, atau diketuk lalu ketuk tujuannya. */
+function seret(root,jatuh){let pilih=null,baru=false;
+ const set=c=>{pilih&&pilih.classList.remove('pilih');pilih=c;c&&c.classList.add('pilih')};
+ root.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-chip]');if(!c||c.classList.contains('pakai')||e.button)return;const x0=e.clientX,y0=e.clientY;let h=null;
+  const gerak=v=>{if(!h&&Math.hypot(v.clientX-x0,v.clientY-y0)>7){h=c.cloneNode(true);h.className='chip hantu';h.removeAttribute('data-chip');document.body.append(h)}if(h){h.style.left=v.clientX+'px';h.style.top=v.clientY+'px'}};
+  const lepas=v=>{removeEventListener('pointermove',gerak);removeEventListener('pointerup',lepas);removeEventListener('pointercancel',lepas);if(!h)return;h.remove();baru=true;setTimeout(()=>baru=false,0);if(v.type=='pointercancel')return;const s=document.elementFromPoint(v.clientX,v.clientY)?.closest('[data-slot]');set(null);if(s&&root.contains(s))jatuh(c,s)};
+  addEventListener('pointermove',gerak);addEventListener('pointerup',lepas);addEventListener('pointercancel',lepas)});
+ root.addEventListener('click',e=>{if(baru)return;const c=e.target.closest('[data-chip]'),s=e.target.closest('[data-slot]');if(c&&!c.classList.contains('pakai')){set(pilih==c?null:c);return}if(s&&pilih){const p=pilih;set(null);jatuh(p,s)}else if(s&&!s.classList.contains('ok'))kabar('Ketuk satu kata dulu, lalu ketuk tempatnya.')})}
+
+/* ---------- Pengulangan animasi: berhenti sendiri saat pindah halaman ---------- */
+let bersih=[];
+const ulang=fn=>{let id,t0=performance.now();const f=t=>{const d=Math.min(.05,(t-t0)/1000);t0=t;fn(d,t/1000);id=requestAnimationFrame(f)};id=requestAnimationFrame(f);const st=()=>cancelAnimationFrame(id);bersih.push(st);return st};
+const tombolKeys=fn=>{addEventListener('keydown',fn);bersih.push(()=>removeEventListener('keydown',fn))};
+
+/* ---------- Rangka halaman ---------- */
+const HAL={};
+const URUT=['cover','menu','panduan','tujuan','materi','pemantik','atas','bawah','jalur','napas','sehat','coba','lab','game','lari','pasang','alveolus','duel','kuis','refleksi','referensi','selesai'];
+function ke(id,awal){if(!HAL[id])id='cover';bersih.forEach(f=>f());bersih=[];diam();S.hal=id;const h=HAL[id],p=$('#panggung');
+ document.getElementById('app').classList.toggle('cover',id=='cover');p.innerHTML=h.isi();p.scrollTop=0;$('#kode')?.remove();
+ h.mulai&&h.mulai(p);const i=URUT.indexOf(id);$('#lanjut').disabled=i==URUT.length-1;$('#kemenu').disabled=id=='menu';$('#tamat').disabled=id=='selesai';
+ lukisBintang();simpan();try{history.replaceState(null,'','#'+id)}catch(e){}if(!awal)p.focus({preventScroll:true})}
+const geser=d=>{const i=URUT.indexOf(S.hal)+d;if(URUT[i])ke(URUT[i])};
+$('#lanjut').onclick=()=>geser(1);$('#kembali').onclick=()=>geser(-1);$('#kemenu').onclick=()=>ke('menu');$('#tamat').onclick=()=>ke('selesai');
+$('#dengar').onclick=bacakan;
+const lukisBunyi=()=>{$('#suara').textContent='Bunyi: '+(S.bunyi?'ya':'tidak');$('#suara').setAttribute('aria-pressed',S.bunyi)};
+$('#suara').onclick=()=>{S.bunyi=!S.bunyi;lukisBunyi();simpan();S.bunyi&&bAmbil()};
+if(!document.fullscreenEnabled)$('#penuh').hidden=true;
+$('#penuh').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch(()=>kabar('Layar penuh tidak didukung di sini.'))};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ke]');if(t)ke(t.dataset.ke)});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('[role=button]');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();b.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+
+/* ---------- Sampul dan menu ---------- */
+HAL.cover={isi:()=>`<div class="sampul"><div class="kata"><h1>Petualangan Udara</h1><p class="sub baca">Mengenal sistem pernapasan manusia</p>
+<p class="kt baca">Halo, penjelajah sains! Tarik napas perlahan, lalu embuskan. Mari ikuti perjalanan udara di dalam tubuh kita!</p>
+<div class="baris"><button class="utama" id="mulai" type="button">${jumlah()?'Lanjutkan':'Mulai'}</button>${jumlah()?'<button id="baru" type="button">Murid baru, mulai dari nol</button>':''}</div>
+<small>IPAS Fase C, kelas V SD</small></div>${SAMPUL}</div>`,
+mulai(r){$('#mulai',r).onclick=()=>{bBenar();ke('menu')};const b=$('#baru',r);if(b)b.onclick=()=>{const n=S.bunyi;S=KOSONG();S.bunyi=n;ke('cover')};
+ if(!tenang)ulang((d,t)=>{const n=1+.045*Math.sin(t*1.7);$('.nafas',r).setAttribute('transform',`translate(${100-100*n} ${60-60*n}) scale(${n})`);$$('.apung',r).forEach((g,i)=>g.setAttribute('transform',`translate(0 ${3*Math.sin(t*2+i*2)})`));$$('.alir',r).forEach(a=>a.setAttribute('stroke-dashoffset',-t*34%32))})}};
+
+HAL.menu={isi:()=>`<div class="koral"><div class="hal"><h2>Mau menjelajah ke mana?</h2><div class="ubin">
+<button class="besar bm" data-ke="materi" type="button">${sv(TUBUH,'60 330 480 420')}<span>Materi<small>Tujuh perhentian mengikuti udara dari hidung sampai alveolus</small></span></button>
+<button class="besar bg" data-ke="game" type="button">${sv(OKSI)}<span>Game<small>Empat permainan, bisa sendiri atau dua tim</small></span></button>
+${[['panduan','Panduan'],['tujuan','Tujuan belajar'],['lab','Lab balon'],['kuis','Kuis'],['refleksi','Refleksi'],['referensi','Referensi']].map(([k,t])=>`<button data-ke="${k}" type="button">${IK[k]}${t}</button>`).join('')}</div>
+<div class="baris"><button data-ke="cover" type="button">Kembali ke sampul</button></div></div></div>`};
+
+HAL.panduan={isi:()=>`<div class="hal"><h2>Panduan</h2><div class="dua"><div class="panel baca"><h3>Cara belajar</h3><ol style="padding-left:22px;margin:10px 0">
+<li>Buka Materi dan baca berurutan. Tekan nama organ pada gambar untuk melihat tugasnya.</li><li>Kerjakan aktivitas berwarna biru muda. Setiap aktivitas yang tuntas memberi satu bintang.</li><li>Mainkan game. Setiap game memberi sampai tiga bintang.</li><li>Kerjakan kuis, tulis refleksi, lalu buka piagammu.</li></ol><p>Jika jawaban belum tepat, baca petunjuknya lalu coba lagi.</p></div>
+<div class="panel"><h3>Tombol yang dipakai</h3><table><tbody>${[['Sebelumnya dan Selanjutnya','berpindah satu halaman'],['Menu','kembali ke semua pilihan'],['Dengarkan','membacakan teks di layar'],['Bunyi','menyalakan atau mematikan bunyi'],['Selesai','membuka piagam']].map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="panel" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${sv(OKSI,'0 0 100 80','width="110" height="88"')}<p style="flex:1 1 240px;margin:0">Kata bisa diseret ke tempatnya. Bisa juga ketuk katanya dulu, lalu ketuk tempatnya.</p></div></div>`};
+
+HAL.tujuan={isi:()=>`<div class="hal"><h2>Setelah belajar, kamu diharapkan dapat</h2><div class="kisi padat" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">${[
+['atas','Menjelaskan tugas organ','Dari hidung sampai alveolus.','100 140 270 180'],['jalur','Mengurutkan jalan udara','Tujuh perhentian, tidak terbalik.','90 380 420 290'],['napas','Membedakan inspirasi dan ekspirasi','Menarik dan mengembuskan napas.','90 600 420 160'],['jalur','Menjelaskan pertukaran gas','Oksigen masuk, karbon dioksida keluar.','440 510 180 150'],['sehat','Menjaga kesehatan pernapasan','Kebiasaan baik setiap hari.','130 440 340 260']].map(([k,a,b,v])=>`<button class="kartu baca" data-ke="${k}" type="button">${sv(TUBUH,v,'preserveAspectRatio="xMidYMid slice"')}<div><b>${a}.</b>${b}</div></button>`).join('')}</div>
+<div class="panel tugas"><h3>Sebelum mulai</h3><p>Ceritakan kepada temanmu: ke mana perginya udara setelah masuk ke hidung?</p></div></div>`};
+
+const MATERI=[['pemantik','Mengapa kita bernapas?','Tubuh butuh oksigen setiap saat.'],['atas','Organ pernapasan atas','Hidung, faring, laring, dan trakea.','100 140 270 180'],['bawah','Bronkus sampai alveolus','Percabangan di dalam paru-paru.','90 430 420 280'],['jalur','Perjalanan udara dan pertukaran gas','Oksigen masuk darah, karbon dioksida keluar.','440 510 180 150'],['napas','Inspirasi dan ekspirasi','Gerak diafragma dan rongga dada.','90 600 420 160'],['sehat','Gangguan dan cara menjaga','Asma, influenza, asap rokok, dan kebiasaan baik.'],['coba','Ayo mencoba dan rangkuman','Hitung napasmu sendiri.']];
+HAL.materi={isi:()=>`<div class="koral"><div class="hal"><h2>Menu materi</h2><p class="baca">Ikuti dari kiri ke kanan, seperti udara yang berjalan makin dalam.</p><div class="kisi padat">${MATERI.map(([k,t,d,v])=>`<button class="kartu" data-ke="${k}" type="button">${v?sv(TUBUH,v,'preserveAspectRatio="xMidYMid slice"'):k=='pemantik'?sv(ANAK('lari'),'-60 20 320 215'):k=='sehat'?sv(`<svg x="0" y="0" width="100" height="80" viewBox="0 0 100 80">${ASAP}</svg><svg x="110" y="0" width="80" height="80" viewBox="0 0 200 190">${PARU()}</svg>`,'-10 -10 210 100'):sv(ANAK('duduk'),'-60 20 320 215')}${S.selesai[k]?'<span class="cek">Tuntas</span>':''}<div><b>${t}</b>${d}</div></button>`).join('')}
+<button class="kartu" data-ke="lab" type="button" >${sv(IK.lab,'0 0 100 80')}${S.selesai.lab?'<span class="cek">Tuntas</span>':''}<div><b>Lab balon</b>Tarik karetnya, lihat balon mengembang.</div></button></div></div></div>`};
+
+/* ---------- H05 Pemantik ---------- */
+HAL.pemantik={isi:()=>`<div class="hal"><h2>Mengapa kita bernapas?</h2><div class="dua"><div class="gambar">${`<svg viewBox="0 0 480 300" role="img" aria-label="Anak duduk beristirahat dengan napas pelan dan anak berlari dengan napas cepat"><rect y="236" width="480" height="64" fill="#f0665c"/><circle cx="400" cy="60" r="34" fill="#ffce3a"/><g transform="translate(20 30)">${ANAK('duduk',{baju:'#0a96b0'})}</g><g transform="translate(250 30)">${ANAK('lari',{baju:'#a31545'})}</g><g font-family="Andika,sans-serif" font-weight="700" font-size="18" fill="#47102c" text-anchor="middle"><text x="118" y="286">Napas pelan</text><text x="348" y="286">Napas cepat</text></g></svg>`}</div>
+<div class="panel baca"><p>Setiap hari kita bernapas tanpa harus mengingatnya. Saat tidur pun kita tetap bernapas.</p><p><b>Sistem pernapasan</b> mengambil <b>oksigen</b> (O₂) dari udara dan mengeluarkan <b>karbon dioksida</b> (CO₂) dari tubuh.</p><p>Saat berlari, tubuh memerlukan lebih banyak energi. Karena itu napas menjadi lebih cepat.</p></div></div>
+<div class="panel tugas"><h3>Apa dugaanmu?</h3><p>Mengapa tubuh membutuhkan udara?</p><div class="pilihan"><button type="button" data-j="1">Karena tubuh membutuhkan oksigen dari udara</button><button type="button" data-j="0">Karena tubuh hanya membutuhkan makanan</button></div><div class="umpan" id="u"></div></div></div>`,
+mulai(r){$$('[data-j]',r).forEach(b=>b.onclick=()=>{const ok=b.dataset.j=='1';$$('[data-j]',r).forEach(x=>x.classList.remove('ok','no'));b.classList.add(ok?'ok':'no');umpan($('#u',r),ok,ok?'Tepat! Oksigen digunakan tubuh dalam proses menghasilkan energi dari makanan.':'Makanan memang penting, tetapi tubuh perlu oksigen untuk mengolahnya menjadi energi. Coba lagi, ya.');ok&&tuntas('pemantik')});
+ if(!tenang){const p=$$('.paru',r);ulang((d,t)=>{p[0].style.transform=`scale(${1+.07*Math.sin(t*1.6)})`;p[1].style.transform=`scale(${1+.13*Math.sin(t*6)})`})}}};
+
+/* ---------- Organ: teks fungsi ---------- */
+const FUNGSI={hidung:['Hidung','Pintu masuk udara. Rambut hidung dan lendir menyaring debu. Udara juga dihangatkan dan dilembapkan di sini.'],
+faring:['Faring','Persimpangan di belakang hidung dan mulut. Udara lewat ke laring, sedangkan makanan lewat ke kerongkongan.'],
+laring:['Laring','Pangkal tenggorokan, tempat pita suara. Ada katup yang menutup saat kita menelan supaya makanan tidak masuk ke saluran napas.'],
+trakea:['Trakea','Batang tenggorokan. Dindingnya diperkuat cincin tulang rawan supaya selalu terbuka. Rambut getar mendorong kotoran ke atas.'],
+bronkus:['Bronkus','Dua cabang trakea. Satu menuju paru-paru kanan dan satu menuju paru-paru kiri.'],
+bronkiolus:['Bronkiolus','Cabang bronkus yang makin kecil dan makin banyak, seperti ranting pohon.'],
+alveolus:['Alveolus','Gelembung udara yang sangat kecil di ujung bronkiolus. Dindingnya tipis dan dikelilingi kapiler darah. Di sinilah oksigen dan karbon dioksida bertukar.'],
+paru:['Paru-paru','Organ utama pernapasan di dalam rongga dada. Paru-paru kanan punya tiga gelambir, paru-paru kiri punya dua.'],
+diafragma:['Diafragma','Otot di bawah paru-paru. Saat diafragma bergerak, rongga dada membesar atau mengecil.']};
+const petaOrgan=(r,id,perlu)=>{const lihat=new Set();$$('.lab',r).forEach(l=>l.addEventListener('click',()=>{const o=l.dataset.org;$$('.lab',r).forEach(x=>x.classList.toggle('aktif',x==l));l.classList.add('sudah');$$('.gambar .org',r).forEach(g=>g.style.opacity=(g.id=='o-'+o||(o=='paru'&&/bronk/.test(g.id)))?1:.3);$('#fj',r).textContent=FUNGSI[o][0];$('#ft',r).textContent=FUNGSI[o][1];bAmbil();lihat.add(o);$('#fh',r).textContent=lihat.size<perlu?`Sudah ${lihat.size} dari ${perlu} organ.`:'Semua organ sudah kamu temui!'}))};
+
+/* ---------- H06 ---------- */
+HAL.atas={isi:()=>`<div class="hal"><h2>Organ pernapasan atas</h2><div class="dua"><div class="gambar"><svg viewBox="70 128 390 330" role="group" aria-label="Kepala dan leher tampak samping dengan hidung, faring, laring, dan trakea">${TUBUH}
+${label('hidung','Hidung',84,146,188,212,16)}${label('faring','Faring',356,222,308,268,16)}${label('laring','Laring',356,316,300,358,16)}${label('trakea','Trakea',356,398,300,424,16)}</svg></div>
+<div style="display:grid;gap:16px"><div class="panel baca"><p>Udara umumnya masuk melalui hidung. Hidung menyaring, menghangatkan, dan melembapkan udara. Setelah itu udara melewati faring dan laring menuju trakea.</p></div>
+<div class="panel" aria-live="polite"><h3 id="fj">Tekan nama organ</h3><p id="ft" style="margin-top:8px">Setiap nama pada gambar bisa ditekan untuk melihat tugasnya.</p><p id="fh" style="font-weight:700"></p></div></div></div>
+<div class="panel tugas"><h3>Tebak organnya</h3><p id="tt"></p><div class="pilihan" id="tp" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div><div class="umpan" id="u"></div></div></div>`,
+mulai(r){petaOrgan(r,'atas',4);const T=[['Aku menyaring debu dan menghangatkan udara. Siapa aku?','hidung'],['Aku tempat pita suara berada. Siapa aku?','laring'],['Aku batang tenggorokan dengan cincin tulang rawan. Siapa aku?','trakea'],['Aku persimpangan jalan udara dan makanan. Siapa aku?','faring']];let i=0;
+ const t=()=>{$('#tt',r).textContent=T[i][0];$('#tp',r).innerHTML=['hidung','faring','laring','trakea'].map(k=>`<button type="button" data-k="${k}">${FUNGSI[k][0]}</button>`).join('');$$('#tp button',r).forEach(b=>b.onclick=()=>{const ok=b.dataset.k==T[i][1];b.classList.add(ok?'ok':'no');if(!ok){umpan($('#u',r),false,'Belum tepat. Perhatikan letak organ dari bagian paling luar menuju tenggorokan.');return}
+  if(++i<T.length){umpan($('#u',r),true,`Benar, ${FUNGSI[T[i-1][1]][0].toLowerCase()}! Lanjut teka-teki berikutnya.`);t()}else{$$('#tp button',r).forEach(x=>x.disabled=true);umpan($('#u',r),true,'Hebat! Keempat organ sudah kamu kenali.');tuntas('atas')}})};t()}};
+
+/* ---------- H07 ---------- */
+HAL.bawah={isi:()=>`<div class="hal"><h2>Bronkus, bronkiolus, dan paru-paru</h2><div class="dua"><div class="gambar"><svg viewBox="30 400 570 370" role="group" aria-label="Paru-paru dengan percabangan seperti pohon dan alveolus yang diperbesar">${TUBUH}
+${label('trakea','Trakea',352,408,306,440,21)}${label('bronkus','Bronkus',46,424,262,530,21)}${label('bronkiolus','Bronkiolus',36,500,208,578,21)}${label('paru','Paru-paru',36,620,156,632,21)}${label('alveolus','Alveolus',466,672,526,640,21)}${label('diafragma','Diafragma',230,722,300,680,21)}</svg></div>
+<div style="display:grid;gap:16px"><div class="panel baca"><p>Trakea bercabang menjadi dua bronkus. Bronkus bercabang lagi menjadi bronkiolus yang lebih kecil, lalu berakhir pada alveolus di paru-paru.</p><p>Coba bayangkan pohon terbalik: trakea batangnya, bronkus dahannya, bronkiolus rantingnya.</p></div>
+<div class="panel" aria-live="polite"><h3 id="fj">Tekan nama organ</h3><p id="ft" style="margin-top:8px">Bagian yang kamu pilih akan terlihat lebih jelas.</p><p id="fh" style="font-weight:700"></p></div></div></div>
+<div class="panel tugas"><h3>Pasangkan nama dengan gambarnya</h3><div class="nampan" style="margin:12px 0">${acak(['Bronkus','Bronkiolus','Alveolus']).map(n=>`<button class="chip" data-chip="${n}" type="button">${n}</button>`).join('')}</div>
+<div class="kisi" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${acak([['Bronkus','222 480 156 100'],['Bronkiolus','376 540 90 70'],['Alveolus','456 526 140 128']]).map(([n,v])=>`<div style="background:#fff;border-radius:18px;padding:10px;display:grid;gap:8px;justify-items:center">${sv(n=='Alveolus'?GEL(526,594,.95):NAPAS_BAWAH,v,'height="120" width="100%"')}<div class="slot" data-slot="${n}" role="button" tabindex="0" aria-label="Tempat nama">Nama?</div></div>`).join('')}</div><div class="umpan" id="u"></div></div></div>`,
+mulai(r){petaOrgan(r,'bawah',6);seret(r,(c,s)=>{if(s.classList.contains('ok'))return;if(c.dataset.chip==s.dataset.slot){s.textContent=c.dataset.chip;s.classList.add('ok');c.classList.add('pakai');const hb=$$('.slot.ok',r).length==3;umpan($('#u',r),true,hb?'Semua cocok! Dari besar ke kecil: bronkus, bronkiolus, lalu alveolus.':'Cocok!');hb&&tuntas('bawah')}else{goyang(s);umpan($('#u',r),false,'Belum cocok. Bronkus adalah cabang trakea, sedangkan bronkiolus cabang yang lebih kecil. Alveolus berbentuk gelembung.')}})}};
+
+/* ---------- H08 ---------- */
+const JALUR=['Hidung','Faring','Laring','Trakea','Bronkus','Bronkiolus','Alveolus'];
+HAL.jalur={isi:()=>`<div class="hal"><h2>Perjalanan udara dan pertukaran gas</h2><div class="dua"><div class="gambar"><svg viewBox="0 0 560 390" id="gas" role="img" aria-label="Oksigen berpindah dari alveolus ke kapiler darah. Karbon dioksida berpindah dari darah ke alveolus.">
+<defs><linearGradient id="dr"><stop offset="0" stop-color="#7a3f86"/><stop offset=".5" stop-color="#b93265"/><stop offset="1" stop-color="#e5263f"/></linearGradient></defs>
+<path d="M250 -10V60M310 -10V60" stroke="#d9557a" stroke-width="8"/><path d="M254 -10h52v90h-52z" fill="#fff4f0"/><circle cx="280" cy="150" r="118" fill="#fff4f0" stroke="#d9557a" stroke-width="8"/><path d="M254 20h52v40h-52z" fill="#fff4f0"/>
+<path id="kap" d="M-20 170C70 180 110 330 280 330S490 180 580 170" stroke="url(#dr)" stroke-width="62" fill="none"/><path d="M-20 160C80 170 116 306 280 306S480 170 580 160" stroke="#fff" stroke-width="5" opacity=".28" fill="none"/>
+<g id="sel"></g><g id="pt"></g>
+<path d="M352 214L396 262" stroke="#007f99" stroke-width="9" stroke-linecap="round"/><path d="M384 270l24 6-7-24z" fill="#007f99"/><path d="M164 262L208 214" stroke="#50304c" stroke-width="9" stroke-linecap="round"/><path d="M196 208l24-7-6 25z" fill="#50304c"/>
+<g font-family="Andika,sans-serif" font-weight="700" font-size="19" fill="#47102c"><text x="280" y="152" text-anchor="middle" font-size="22">Alveolus</text><text x="280" y="382" text-anchor="middle">Kapiler darah</text><text x="424" y="106">O₂ masuk</text><text x="424" y="129">ke darah</text><text x="26" y="106">CO₂ keluar</text><text x="26" y="129">dari darah</text></g></svg></div>
+<div class="panel baca"><p>Jalur udara: hidung, faring, laring, trakea, bronkus, bronkiolus, lalu alveolus.</p><p>Dinding alveolus sangat tipis dan dikelilingi kapiler darah. <b>Oksigen</b> berdifusi (berpindah) dari alveolus ke darah, lalu dibawa ke seluruh tubuh.</p><p><b>Karbon dioksida</b> berdifusi dari darah ke alveolus, lalu keluar saat kita mengembuskan napas.</p></div></div>
+<div class="panel tugas"><h3>Urutkan jalan udara</h3><p>Ketuk organ dari yang pertama dilewati udara sampai yang terakhir.</p><div class="nampan" id="oc"></div><div class="nampan" id="oh" style="margin-top:14px" aria-live="polite"></div><div class="umpan" id="u"></div><div class="baris" style="margin-top:12px"><button id="lagi" type="button">Coba lagi</button></div></div></div>`,
+mulai(r){const susun=()=>{let n=0;$('#u',r).className='umpan';$('#u',r).textContent='';$('#oc',r).innerHTML=acak(JALUR).map(o=>`<button class="chip" style="touch-action:manipulation" type="button" data-o="${o}">${o}</button>`).join('');
+  const h=()=>$('#oh',r).innerHTML=JALUR.map((o,i)=>`<span class="slot ${i<n?'ok':''}" style="cursor:default;min-width:104px">${i<n?o:'ke-'+(i+1)}</span>`).join('');h();
+  $$('[data-o]',r).forEach(b=>b.onclick=()=>{if(b.dataset.o==JALUR[n]){n++;b.classList.add('pakai');bAmbil();h();if(n==7){umpan($('#u',r),true,'Urutannya benar! Udara sampai di alveolus dan siap bertukar gas.');tuntas('jalur')}}else{goyang(b);umpan($('#u',r),false,n?`Belum. Setelah ${JALUR[n-1].toLowerCase()}, udara tidak langsung ke ${b.dataset.o.toLowerCase()}.`:'Mulailah dari hidung dan ikuti saluran udara menuju paru-paru.')}})};susun();$('#lagi',r).onclick=susun;
+ const k=$('#kap',r),L=k.getTotalLength(),pt=$('#pt',r),sl=$('#sel',r);
+ sl.innerHTML=Array.from({length:7},()=>'<ellipse rx="19" ry="12" fill="#ffb3b8" opacity=".55"/>').join('');
+ const P=Array.from({length:10},(_,i)=>({o:i%2==0,p:i/10,a:Math.random()}));pt.innerHTML=P.map(q=>`<svg width="${q.o?46:52}" height="${q.o?37:42}" viewBox="0 0 100 80" overflow="visible">${q.o?OKSI:KARBO}</svg>`).join('');
+ const es=[...sl.children],ps=[...pt.children];const g=(d,t)=>{es.forEach((e,i)=>{const q=k.getPointAtLength(((t*46+i*L/7)%L));e.setAttribute('cx',q.x);e.setAttribute('cy',q.y)});
+  P.forEach((q,i)=>{q.p=(q.p+d*.13)%1;const u=q.p;let x,y;if(q.o){const m=k.getPointAtLength(L*.6);if(u<.3){x=280+(q.a-.5)*22;y=lerp(-30,150,u/.3)}else if(u<.55){const v=(u-.3)/.25;x=lerp(280+(q.a-.5)*22,m.x,v);y=lerp(150,m.y,v)}else{const w=k.getPointAtLength(lerp(L*.6,L*1,(u-.55)/.45));x=w.x;y=w.y}}
+   else{const m=k.getPointAtLength(L*.4);if(u<.45){const w=k.getPointAtLength(lerp(0,L*.4,u/.45));x=w.x;y=w.y}else if(u<.7){const v=(u-.45)/.25;x=lerp(m.x,268+(q.a-.5)*22,v);y=lerp(m.y,150,v)}else{x=268+(q.a-.5)*22;y=lerp(150,-40,(u-.7)/.3)}}ps[i].setAttribute('x',x-24);ps[i].setAttribute('y',y-20)})};
+ g(0,1);if(!tenang)ulang(g)}};
+
+/* ---------- H09 ---------- */
+const DADA=`<svg viewBox="0 0 420 400" id="dada" role="img" aria-label="Rongga dada, paru-paru, dan diafragma yang bergerak saat bernapas"><path id="kulit" fill="#ffd9b8"/><path id="rongga" fill="#fff4f0" stroke="#f0b9ab" stroke-width="4"/><path d="M201 -10h18V96h-18z" fill="#e8899c"/><path d="M202 8h16M202 24h16M202 40h16M202 56h16" stroke="#fff" stroke-width="4"/><g id="pr"><svg x="98" y="68" width="224" height="213" viewBox="0 0 200 190">${PARU()}</svg></g><g id="iga" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".9"></g><path id="dia" fill="none" stroke="#a31545" stroke-width="15" stroke-linecap="round"/>
+<g id="pm"><path d="M262 6v46" stroke="#007f99" stroke-width="13" stroke-linecap="round"/><path d="M242 46h40l-20 30z" fill="#007f99"/></g><g id="pk"><path d="M158 74V30" stroke="#50304c" stroke-width="13" stroke-linecap="round"/><path d="M138 36h40l-20-30z" fill="#50304c"/></g>
+<g font-family="Andika,sans-serif" font-weight="700" font-size="17" fill="#47102c"><text id="tm" x="290" y="44">O₂ masuk</text><text id="tk" x="130" y="44" text-anchor="end">CO₂ keluar</text><text id="td" x="210" y="358" text-anchor="middle">Diafragma</text></g></svg>`;
+const gerakDada=(r,t,arah)=>{const w=lerp(118,142,t),b=lerp(262,306,t);$('#kulit',r).setAttribute('d',`M176 -10H244V60C300 76 ${330+t*14} 90 ${352+t*18} 130C${372+t*18} 200 366 300 372 420H48C54 300 ${48-t*18} 200 ${68-t*18} 130C${90-t*14} 90 120 76 176 60Z`);
+ $('#rongga',r).setAttribute('d',`M210 76C${210+w} 76 ${218+w} 170 ${214+w} ${lerp(312,320,t)}Q210 ${b*2-lerp(312,320,t)} ${206-w} ${lerp(312,320,t)}C${202-w} 170 ${210-w} 76 210 76Z`);
+ $('#dia',r).setAttribute('d',`M${206-w} ${lerp(318,326,t)}Q210 ${b*2-lerp(318,326,t)+4} ${214+w} ${lerp(318,326,t)}`);
+ const sx=lerp(.88,1.13,t),sy=lerp(.88,1.11,t);$('#pr',r).setAttribute('transform',`translate(${210-210*sx} ${76-76*sy}) scale(${sx} ${sy})`);
+ $('#iga',r).innerHTML=[116,154,192,230].map((y,i)=>{const u=w-16+i*1.5;return`<path d="M${206-u+i*2} ${y+26-t*12}q14 -20 44 -26"/><path d="M${214+u-i*2} ${y+26-t*12}q-14 -20 -44 -26"/>`}).join('');
+ $('#pm',r).style.opacity=$('#tm',r).style.opacity=arah>0?1:.12;$('#pk',r).style.opacity=$('#tk',r).style.opacity=arah<0?1:.12};
+const PASANG9=[['d-i','Mendatar'],['r-i','Membesar'],['u-i','Masuk'],['d-e','Melengkung ke atas'],['r-e','Mengecil'],['u-e','Keluar']];
+HAL.napas={isi:()=>`<div class="hal"><h2>Inspirasi dan ekspirasi</h2><div class="dua"><div class="gambar">${DADA}</div><div style="display:grid;gap:16px"><div class="panel"><h3 id="nj">Tekan tombolnya</h3><p id="nt" style="margin-top:8px;min-height:4.500em">Lihat apa yang terjadi pada diafragma dan rongga dada.</p><div class="baris"><button class="utama" id="tarik" type="button">Tarik napas</button><button class="utama" id="embus" type="button" style="background:#50304c">Embuskan napas</button></div><label for="geser" style="display:block;margin-top:12px">Atau geser pelan-pelan</label><input type="range" id="geser" min="0" max="100" value="0"></div>
+<div class="panel baca"><p><b>Inspirasi</b> adalah proses menarik napas. Diafragma berkontraksi dan mendatar, rongga dada membesar, sehingga udara masuk.</p><p><b>Ekspirasi</b> adalah proses mengembuskan napas. Diafragma relaksasi dan melengkung ke atas, rongga dada mengecil, sehingga udara keluar.</p></div></div></div>
+<div class="panel tugas"><h3>Lengkapi tabelnya</h3><div class="nampan" style="margin:12px 0">${acak(PASANG9).map(([k,n])=>`<button class="chip" data-chip="${k}" type="button">${n}</button>`).join('')}</div><div style="overflow-x:auto"><table><thead><tr><th>Bagian</th><th>Inspirasi</th><th>Ekspirasi</th></tr></thead><tbody>${[['Diafragma','d'],['Rongga dada','r'],['Udara','u']].map(([a,k])=>`<tr><td><b>${a}</b></td>${['i','e'].map(z=>`<td><div class="slot" style="min-width:96px;width:100%" data-slot="${k}-${z}" role="button" tabindex="0" aria-label="${a} saat ${z=='i'?'inspirasi':'ekspirasi'}">?</div></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="umpan" id="u"></div></div></div>`,
+mulai(r){let t=0,tuju=0,arah=0,s=$('#geser',r);const kata=()=>{if(arah>0){$('#nj',r).textContent='Inspirasi: menarik napas';$('#nt',r).textContent='Diafragma mendatar, tulang rusuk terangkat, rongga dada membesar. Udara masuk.'}else if(arah<0){$('#nj',r).textContent='Ekspirasi: mengembuskan napas';$('#nt',r).textContent='Diafragma melengkung ke atas, tulang rusuk turun, rongga dada mengecil. Udara keluar.'}};
+ gerakDada(r,0,0);const lari=v=>{tuju=v;arah=v>t?1:-1;kata();nada(v?300:420,.5,0,'sine',.05);if(tenang){t=v;s.value=t*100;gerakDada(r,t,arah)}};$('#tarik',r).onclick=()=>lari(1);$('#embus',r).onclick=()=>lari(0);
+ s.oninput=()=>{const v=s.value/100;if(v!=t){arah=v>t?1:-1;t=tuju=v;kata();gerakDada(r,t,arah)}};
+ if(!tenang)ulang(d=>{if(Math.abs(tuju-t)>.002){t+=Math.sign(tuju-t)*Math.min(d*.55,Math.abs(tuju-t));s.value=t*100;gerakDada(r,t,arah)}});
+ seret(r,(c,sl)=>{if(sl.classList.contains('ok'))return;const a=c.dataset.chip,b=sl.dataset.slot;if(a==b){sl.textContent=c.textContent;sl.classList.add('ok');c.classList.add('pakai');const hb=$$('.slot.ok',r).length==6;umpan($('#u',r),true,hb?'Lengkap! Saat inspirasi rongga dada membesar; saat ekspirasi rongga dada mengecil.':'Tepat!');hb&&tuntas('napas')}else{goyang(sl);umpan($('#u',r),false,a[0]!=b[0]?'Kata itu untuk baris yang lain. Perhatikan nama bagiannya.':'Terbalik. Tekan tombol Tarik napas dan amati lagi gambarnya.')}})}};
+
+/* ---------- M02 Gangguan dan menjaga kesehatan ---------- */
+const GANG=[['Influenza','Virus menyerang hidung dan tenggorokan. Tandanya bersin, pilek, batuk, kadang demam. Mudah menular lewat percikan batuk dan bersin.'],['Asma','Saluran napas menyempit sehingga napas terasa sesak dan berbunyi. Bisa dipicu debu, asap, atau udara dingin. Asma tidak menular.'],['Bronkitis','Bronkus meradang dan menghasilkan banyak lendir. Tandanya batuk berdahak. Sering dipicu infeksi atau asap rokok.'],['Pneumonia','Radang paru-paru. Alveolus terisi cairan sehingga oksigen sulit masuk ke darah. Perlu ditangani dokter.'],['Tuberkulosis (TBC)','Bakteri menyerang paru-paru. Menular lewat udara saat penderita batuk. Bisa sembuh dengan obat yang diminum teratur sampai tuntas.']];
+const BIASA=[['Memakai masker saat udara berdebu',1,'Masker membantu menahan debu supaya tidak terhirup.'],['Berdiri dekat orang yang merokok',0,'Asap rokok juga merusak paru-paru orang di dekatnya.'],['Berolahraga secara teratur',1,'Olahraga melatih otot pernapasan dan paru-paru.'],['Membakar sampah di halaman',0,'Asapnya mengotori udara dan mengganggu pernapasan.'],['Membuka jendela kamar pada pagi hari',1,'Udara segar menggantikan udara yang pengap.'],['Menutup mulut dengan siku saat batuk',1,'Kuman tidak menyebar ke orang lain.'],['Jarang membersihkan debu di kamar',0,'Debu yang menumpuk mudah terhirup.'],['Minum air putih yang cukup',1,'Saluran pernapasan tetap lembap.']];
+HAL.sehat={isi:()=>`<div class="hal"><h2>Gangguan pernapasan dan cara menjaganya</h2><div class="dua balik"><div class="panel"><p class="baca">Organ pernapasan bisa terganggu oleh kuman, debu, dan asap. Tekan satu nama untuk mengenalnya.</p><div class="nampan" style="margin:0 0 14px">${GANG.map((g,i)=>`<button type="button" class="chip" style="touch-action:manipulation" data-g="${i}">${g[0]}</button>`).join('')}</div><div aria-live="polite" style="min-height:9em"><h3 id="gj"></h3><p id="gt" style="margin-top:8px"></p></div></div>
+<div class="gambar"><svg viewBox="0 0 440 300" role="img" aria-label="Paru-paru dikepung asap, debu, dan kuman"><circle cx="220" cy="150" r="138" fill="#ffd3c7"/><svg x="110" y="34" width="220" height="226" viewBox="0 0 200 190">${PARU()}</svg><svg x="6" y="20" width="126" height="101" viewBox="0 0 100 80">${ASAP}</svg><svg x="324" y="30" width="106" height="85" viewBox="0 0 100 80">${KUMAN}</svg><svg x="20" y="190" width="110" height="88" viewBox="0 0 100 80">${DEBU}</svg><svg x="316" y="186" width="116" height="93" viewBox="0 0 100 80">${OKSI}</svg></svg></div></div>
+<div class="panel tugas"><h3>Baik atau buruk untuk pernapasan?</h3><p id="bh"></p><p id="bt" style="font:700 21px/1.3 Andika,sans-serif;min-height:2.600em"></p><div class="baris"><button type="button" class="utama" id="by" style="background:var(--benar)">Baik</button><button type="button" class="utama" id="bn">Buruk</button></div><div class="umpan" id="u"></div></div>
+<div class="panel"><p>Jika kamu sering sesak napas atau batuk lama, beri tahu orang tua atau guru supaya diperiksa di puskesmas atau dokter.</p></div></div>`,
+mulai(r){const lihat=i=>{$$('[data-g]',r).forEach((b,j)=>b.classList.toggle('pilih',i==j));$('#gj',r).textContent=GANG[i][0];$('#gt',r).textContent=GANG[i][1]};$$('[data-g]',r).forEach((b,i)=>b.onclick=()=>{lihat(i);bAmbil()});lihat(0);
+ let Q=acak(BIASA),i=0,sal=0;const t=()=>{$('#bh',r).textContent=`Kebiasaan ${i+1} dari ${Q.length}`;$('#bt',r).textContent=Q[i][0]};t();
+ const j=v=>{if(i>=Q.length)return;const q=Q[i],ok=v==q[1];if(!ok)sal++;umpan($('#u',r),ok,(ok?'Tepat. ':'Belum tepat. ')+q[2]);if(!ok)return;if(++i<Q.length)t();else{$('#bh',r).textContent='Selesai';$('#bt',r).textContent=sal?`Semua kebiasaan sudah dipilah, dengan ${sal} kali salah.`:'Semua tepat tanpa salah!';$('#by',r).disabled=$('#bn',r).disabled=true;tuntas('sehat')}};$('#by',r).onclick=()=>j(1);$('#bn',r).onclick=()=>j(0)}};
+
+/* ---------- H10 ---------- */
+HAL.coba={isi:()=>`<div class="hal"><h2>Ayo mencoba dan rangkuman</h2><div class="dua"><div class="panel tugas"><h3>Hitung napasmu selama 1 menit</h3><ol class="baca" style="padding-left:22px"><li>Letakkan satu tangan di dada dan satu di perut. Rasakan geraknya.</li><li>Duduk tenang. Mulai penghitung waktu dan hitung setiap kali kamu menarik napas.</li><li>Lakukan gerakan ringan sesuai arahan guru, lalu hitung lagi.</li></ol>
+<div class="baris"><div class="jdl" id="wk" style="font-size:52px;min-width:2.200em" role="timer">60</div><button class="utama" id="wm" type="button">Mulai hitung waktu</button><button id="wu" type="button">Ulangi</button></div><p style="margin-top:12px"><b>Tetap aman:</b> jangan menahan napas lama. Berhenti dan beri tahu guru jika pusing atau sesak.</p></div>
+<div class="panel"><h3>Tabel pengamatan</h3><table><thead><tr><th>Kondisi</th><th>Napas per menit</th></tr></thead><tbody><tr><td><label for="oa">Istirahat</label></td><td><input type="number" id="oa" min="5" max="90" inputmode="numeric"></td></tr><tr><td><label for="ob">Setelah bergerak</label></td><td><input type="number" id="ob" min="5" max="90" inputmode="numeric"></td></tr></tbody></table><label for="oc2" style="display:block;margin:12px 0 4px">Menurutmu, mengapa jumlahnya berubah?</label><textarea id="oc2"></textarea><div class="umpan" id="u"></div></div></div>
+<div class="panel"><h3>Rangkuman</h3><div class="kisi baca padat" style="margin-top:12px">${[['Jalur udara','Hidung, faring, laring, trakea, bronkus, bronkiolus, alveolus.','90 140 420 460'],['Pertukaran gas','Di alveolus, oksigen masuk ke darah dan karbon dioksida keluar dari darah.','440 510 180 150'],['Inspirasi','Diafragma mendatar, rongga dada membesar, udara masuk.','90 600 420 160'],['Ekspirasi','Diafragma melengkung ke atas, rongga dada mengecil, udara keluar.','100 430 400 280']].map(([a,b,v])=>`<div class="kartu" style="background:var(--muda)">${sv(TUBUH,v,'preserveAspectRatio="xMidYMid slice"')}<div><b>${a}</b>${b}</div></div>`).join('')}</div></div></div>`,
+mulai(r){let s=60,akh=0,jam;const lk=()=>$('#wk',r).textContent=s,henti=()=>{clearInterval(jam);jam=null;$('#wm',r).textContent='Mulai hitung waktu'};bersih.push(henti);
+ $('#wm',r).onclick=()=>{if(jam){henti();return}if(s<=0)s=60;akh=Date.now()+s*1000;$('#wm',r).textContent='Jeda';nada(700,.15);jam=setInterval(()=>{s=Math.max(0,Math.ceil((akh-Date.now())/1000));lk();if(!s){henti();bMenang();kabar('Waktu habis. Tulis jumlah napasmu di tabel.')}},200)};$('#wu',r).onclick=()=>{henti();s=60;lk()};
+ const A=$('#oa',r),B=$('#ob',r),C=$('#oc2',r);A.value=S.obs.a;B.value=S.obs.b;C.value=S.obs.c;const u=$('#u',r);const cek=b=>{S.obs={a:A.value,b:B.value,c:C.value};simpan();const x=+A.value,y=+B.value;if(!x||!y)return;const w=[x,y].some(n=>n<5||n>90);u.className='umpan '+(w?'tidak':'ya');u.textContent=w?'Angkanya kurang wajar. Coba hitung lagi selama satu menit.':y>x?`Napasmu bertambah ${y-x} kali per menit. Saat bergerak, tubuh memerlukan lebih banyak oksigen dan mengeluarkan lebih banyak karbon dioksida.`:y==x?'Jumlahnya sama. Mungkin gerakanmu terlalu ringan. Diskusikan dengan temanmu.':'Jumlahnya berkurang. Biasanya napas menjadi lebih cepat setelah bergerak. Coba hitung sekali lagi.';if(!w)tuntas('coba')};A.oninput=B.oninput=C.oninput=cek;cek()}};
+
+/* ---------- H11 Lab balon ---------- */
+HAL.lab={isi:()=>`<div class="hal"><h2>Lab balon: model paru-paru sederhana</h2><div class="dua"><div class="gambar"><svg viewBox="0 0 420 430" role="img" aria-label="Botol berisi dua balon. Karet di dasar botol bisa ditarik ke bawah."><path d="M0 0h420v430H0z" fill="#ffb8a8"/><path d="M170 60h80v44c60 16 92 50 92 100v118H78V204c0-50 32-84 92-100z" fill="#e9fbfd" stroke="#007f99" stroke-width="7"/><path d="M100 200c0-34 20-60 60-76" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M162 46h96v30h-96z" fill="#a31545"/>
+<path d="M210 6V150M210 146Q206 168 152 174M210 146Q214 168 268 174" stroke="#ffce3a" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M203 6V146" stroke="#fff" stroke-width="4" opacity=".7"/>
+<g id="b1"><path d="M0 0C-52 8-46 92 0 104C46 92 52 8 0 0Z" fill="#e2335c"/><path d="M-22 26q-8 22 2 42" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".6"/></g><g id="b2"><path d="M0 0C-52 8-46 92 0 104C46 92 52 8 0 0Z" fill="#e2335c"/><path d="M-22 26q-8 22 2 42" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".6"/></g>
+<path id="kr" fill="#f7a1b8" stroke="#a31545" stroke-width="8" stroke-linejoin="round"/><g id="tg"><path d="M0 0v22" stroke="#a31545" stroke-width="8"/><circle cy="34" r="13" fill="none" stroke="#a31545" stroke-width="8"/></g>
+<g id="ma"><path d="M284 6v30" stroke="#007f99" stroke-width="11" stroke-linecap="round"/></g><path id="pa" fill="#007f99"/><text id="ta" x="304" y="34" font-family="Andika,sans-serif" font-weight="700" font-size="17" fill="#47102c"></text></svg></div>
+<div style="display:grid;gap:16px"><div class="panel tugas"><h3>Tebak dulu</h3><p>Apa yang terjadi pada balon ketika karet ditarik ke bawah?</p><div class="pilihan" id="tb"><button type="button">Balon mengembang</button><button type="button">Balon mengempis</button><button type="button">Balon tidak berubah</button></div><p id="tj" style="font-weight:700"></p></div>
+<div class="panel"><h3>Sekarang coba</h3><label for="tk2">Geser untuk menarik karet</label><input type="range" id="tk2" min="0" max="100" value="0" disabled><div class="umpan" id="u"></div></div></div></div>
+<div class="panel"><h3>Bagian model dan tubuh kita</h3><table><thead><tr><th>Pada model</th><th>Pada tubuh</th></tr></thead><tbody>${[['Botol plastik','Rongga dada'],['Sedotan bercabang','Trakea dan bronkus'],['Dua balon','Paru-paru'],['Lembar karet','Diafragma']].map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</tbody></table><p style="margin-top:14px">Pada tubuh kita, diafragma tidak ditarik dari luar. Otot diafragma berkontraksi sendiri lalu mendatar.</p></div></div>`,
+mulai(r){let t=0,sudah=false,tebak='';const g=(t,a)=>{const s=lerp(.42,1.02,t);$('#b1',r).setAttribute('transform',`translate(150 176) scale(${s})`);$('#b2',r).setAttribute('transform',`translate(270 176) scale(${s})`);const y=lerp(290,384,t);$('#kr',r).setAttribute('d',`M74 318Q210 ${y*2-318} 346 318Q210 ${y*2-318+16} 74 318Z`);$('#tg',r).setAttribute('transform',`translate(210 ${y+6}) scale(${t>.93?.6:1})`);
+  $('#ma',r).style.opacity=a?1:0;$('#pa',r).setAttribute('d',a>0?'M268 34h32l-16 24z':a<0?'M268 12h32L284-12z':'');$('#ta',r).textContent=a>0?'Udara masuk':a<0?'Udara keluar':''};g(0,0);const s=$('#tk2',r);
+ $$('#tb button',r).forEach(b=>b.onclick=()=>{tebak=b.textContent;$$('#tb button',r).forEach(x=>{x.disabled=true;x.style.borderColor=x==b?'var(--aqua)':''});$('#tj',r).textContent='Dugaanmu tersimpan. Sekarang tarik karetnya!';s.disabled=false;s.focus();bAmbil()});
+ s.oninput=()=>{const v=s.value/100;g(v,v>t?1:v<t?-1:0);t=v;if(v>.9&&!sudah){sudah=true;const ok=tebak=='Balon mengembang';umpan($('#u',r),true,(ok?'Dugaanmu tepat! ':'Ternyata balonnya mengembang. ')+'Ruang di dalam botol membesar, sehingga udara masuk dan balon mengembang. Ini sama seperti inspirasi. Lepaskan karetnya untuk melihat ekspirasi.');tuntas('lab')}}}};
+/* ---------- Menu game ---------- */
+const GM={lari:['Lari Oksi','Bantu Oksi melewati saluran napas. Hindari debu, kuman, dan asap, lalu pilih gerbang organ yang benar.'],pasang:['Pasang organ','Tempelkan sembilan nama organ di tempat yang tepat.'],alveolus:['Penjaga alveolus','Antar oksigen ke darah dan karbon dioksida ke alveolus. Makin cepat tubuh bergerak, makin sibuk!'],duel:['Duel napas','Dua tim berebut menjawab. Lima jawaban benar mengembangkan paru-paru sampai penuh.']};
+HAL.game={isi:()=>`<div class="koral"><div class="hal"><h2>Menu game</h2><p class="baca">Pilih permainanmu. Kumpulkan tiga bintang di setiap game untuk melengkapi piagam.</p><div class="kisi" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))">${GAME.map(k=>`<button class="kartu" data-ke="${k}" type="button">${k=='lari'?sv(`<svg x="96" y="8" width="90" height="72" viewBox="0 0 100 80">${OKSI}</svg><svg x="6" y="0" width="50" height="40" viewBox="0 0 100 80">${DEBU}</svg><svg x="200" y="6" width="60" height="48" viewBox="0 0 100 80">${KUMAN}</svg><path d="M20 58h60M40 70h40" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,'0 -6 270 96'):k=='pasang'?sv(TUBUH,'60 130 500 600'):k=='alveolus'?sv(GEL(50,42,.62)+`<svg x="-46" y="20" width="50" height="40" viewBox="0 0 100 80">${OKSI}</svg><svg x="98" y="20" width="54" height="43" viewBox="0 0 100 80">${KARBO}</svg>`,'-50 -2 210 90'):sv(`<svg x="0" y="6" width="80" height="76" viewBox="0 0 200 190">${PARU('#17c3dc','#0a96b0')}</svg><svg x="100" y="6" width="80" height="76" viewBox="0 0 200 190">${PARU()}</svg>`,'-20 0 220 90')}<div><b>${GM[k][0]}</b>${GM[k][1]}<div class="btg" style="padding:0;justify-content:flex-start;margin:10px 0 0">${[1,2,3].map(i=>BTG((S.game[k]||0)>=i)).join('')}</div></div></button>`).join('')}</div></div></div>`};
+
+const akhir=(ar,judul,n,teks,tomb,fn)=>{const d=document.createElement('div');d.className='tutup';d.innerHTML=`<div><h3 style="font-size:28px">${judul}</h3><div class="btg">${[1,2,3].map(i=>BTG(n>=i,44)).join('')}</div><p>${teks}</p><div class="baris" style="justify-content:center"><button class="utama" type="button">${tomb}</button><button type="button" data-ke="game" style="background:var(--muda)">Game lain</button></div></div>`;ar.append(d);$('.utama',d).onclick=()=>{d.remove();fn()};$('.utama',d).focus({preventScroll:true})};
+
+/* ---------- G02 Lari Oksi ---------- */
+const TAHAP=[['Hidung','#e9796d','#ffd9cd','bulu','Rambut hidung menyaring debu.'],['Faring','#d9606a','#ffcfc9','lipat','Persimpangan udara dan makanan.'],['Laring','#b9507f','#ffd0dd','pita','Tempat pita suara.'],['Trakea','#d98a9b','#ffe6e6','cincin','Cincin tulang rawan menjaganya tetap terbuka.'],['Bronkus','#c95f7c','#ffd5dc','cincin','Dua cabang menuju paru-paru.'],['Bronkiolus','#b8466a','#ffc9d4','lipat','Cabang kecil seperti ranting.'],['Alveolus','#e35d6a','#ffe3df','gelembung','Tempat pertukaran gas.']];
+HAL.lari={isi:()=>`<div class="hal" style="gap:12px;padding-top:14px"><div class="hud"><h2 style="font-size:28px">Lari Oksi</h2><span id="ny"></span><span id="ok"></span><button id="jd" type="button" style="margin-left:auto">Jeda</button></div><div class="lintas" id="lt"></div><div class="arena" id="ar"><canvas id="cv" role="img" aria-label="Oksi berlari di dalam saluran pernapasan"></canvas></div><div class="kendali"><button type="button" id="ka">Naik</button><button type="button" id="kb">Turun</button></div><p class="baca" style="font-size:16px;margin:0">Tekan tombol Naik dan Turun, tombol panah, atau sentuh jalur yang dituju.</p></div>`,
+mulai(r){const cv=$('#cv',r),c=cv.getContext('2d'),ar=$('#ar',r),H=400,JL=[112,200,288];let W=700,g=null,jeda=false;
+ const gb=s=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" width="300" height="240">${s}</svg>`);return i};
+ const G={oksi:gb(OKSI),debu:gb(DEBU),kuman:gb(KUMAN),asap:gb(ASAP)};
+ const pas=()=>{const b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!b.width)return;cv.width=b.width*d;cv.height=b.height*d;W=cv.width/(cv.height/H);if(g)lukis(performance.now()/1000)};
+ const baru=(st=0,ul=0,o2=0)=>({st,j:1,y:JL[1],ny:3,o2,ul,x:0,b:[],gt:null,sp:260,keb:0,jrk:0,ps:'',pt:0,on:true});
+ const hud=()=>{$('#ny',r).innerHTML=[0,1,2].map(i=>HATI(i<g.ny)).join(' ');$('#ok',r).innerHTML=`<svg width="34" height="27" viewBox="0 0 100 80">${OKSI}</svg> ${g.o2}`;$('#lt',r).innerHTML=TAHAP.map((t,i)=>`<i class="${i<g.st?'lewat':i==g.st?'kini':''}">${i<=g.st?t[0]:'?'}</i>`).join('')};
+ const pesan=(t,d=2.4)=>{g.ps=t;g.pt=d};
+ const pindah=d=>{if(g&&g.on&&!jeda)g.j=Math.max(0,Math.min(2,g.j+d))};
+ $('#ka',r).onclick=()=>pindah(-1);$('#kb',r).onclick=()=>pindah(1);
+ cv.addEventListener('pointerdown',e=>{if(!g||!g.on||jeda)return;const b=cv.getBoundingClientRect(),y=(e.clientY-b.top)/b.height*H;g.j=JL.reduce((m,v,i)=>Math.abs(v-y)<Math.abs(JL[m]-y)?i:m,0)});
+ tombolKeys(e=>{if(e.key=='ArrowUp'||e.key=='w'){pindah(-1);e.preventDefault()}else if(e.key=='ArrowDown'||e.key=='s'){pindah(1);e.preventDefault()}});
+ const stJ=v=>{jeda=v;$('#jd',r).textContent=v?'Lanjut main':'Jeda'};$('#jd',r).onclick=()=>g&&g.on&&stJ(!jeda);
+ const vis=()=>{if(document.hidden&&g&&g.on)stJ(true)};document.addEventListener('visibilitychange',vis);bersih.push(()=>document.removeEventListener('visibilitychange',vis));
+ const gerbang=()=>{const bn=TAHAP[g.st+1][0],ln=acak(TAHAP.map(t=>t[0]).filter((n,i)=>i!=g.st+1&&i!=g.st)).slice(0,2);g.gt={x:W+90,o:acak([bn,...ln]),bn}};
+ const kena=()=>{g.ny--;g.keb=1.5;bSalah();hud();if(g.ny<=0){g.on=false;const s=g.st;akhir(ar,'Oksi terbawa bersin!',0,`Kamu sudah sampai di ${TAHAP[s][0].toLowerCase()}. Lanjutkan dari sini, yuk.`,'Lanjutkan',()=>{g=baru(s,g.ul+1,g.o2);hud()})}};
+ const maju=dt=>{const v=(205+g.st*13)*(g.gt&&g.gt.x<W*(W<620?1:.72)?(W<620?.44:.72):1);g.x+=v*dt;g.y+=(JL[g.j]-g.y)*Math.min(1,dt*12);g.keb=Math.max(0,g.keb-dt);g.pt=Math.max(0,g.pt-dt);const px=W<560?90:130;
+  if(!g.gt){g.jrk+=v*dt;g.sp-=v*dt;if(g.jrk>(g.st?980:760)){if(g.b.every(b=>b.x<W*.75))gerbang()}else if(g.sp<=0){g.sp=205-g.st*4;const l=Math.floor(Math.random()*3),jn=g.st<2?['debu','kuman','debu']:['asap','kuman','debu'];g.b.push({x:W+60,l,k:jn[Math.floor(Math.random()*3)]});const lo=(l+1+Math.floor(Math.random()*2))%3;if(Math.random()<.8)g.b.push({x:W+60,l:lo,k:'o2'});else if(g.st>2)g.b.push({x:W+60,l:lo,k:jn[1]})}}
+  g.b.forEach(b=>{b.x-=v*dt;if(!b.h&&Math.abs(b.x-px)<42&&Math.abs(JL[b.l]-g.y)<36){if(b.k=='o2'){b.h=1;g.o2++;bAmbil();hud()}else if(!g.keb){b.h=1;kena()}}});g.b=g.b.filter(b=>b.x>-70&&!(b.h&&b.k=='o2'));
+  if(g.gt&&g.on){g.gt.x-=v*dt;if(g.gt.x<px+34&&!g.gt.lw){const pl=g.gt.o[g.j];if(pl==g.gt.bn){g.gt.lw=1;g.st++;g.jrk=0;g.sp=420;bBenar();hud();pesan(`${TAHAP[g.st][0]}: ${TAHAP[g.st][4]}`,3);if(g.st==6){g.on=false;const n=g.ul?1:g.ny;nilaiGame('lari',n);bMenang();setTimeout(()=>S.hal=='lari'&&akhir(ar,'Oksi sampai di alveolus!',n,`Oksi siap berpindah ke darah. Teman oksigen terkumpul: ${g.o2}.`,'Main lagi',()=>{g=baru();hud()}),900)}}
+   else{const sb=TAHAP[g.st][0];g.gt=null;kena();if(g.on){pesan(`Dari ${sb.toLowerCase()}, udara tidak ke ${pl.toLowerCase()}. Coba lagi!`,3.2);g.jrk=700;g.sp=500}}}else if(g.gt.x<-190)g.gt=null}};
+ const teks=(t,x,y,u,w='#47102c')=>{c.font=`700 ${u}px Andika,sans-serif`;c.fillStyle=w;c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y)};
+ const spr=(im,x,y,w,p=0)=>{if(im.complete&&im.naturalWidth){c.save();c.translate(x,y);c.rotate(p);c.drawImage(im,-w/2,-w*.4,w,w*.8);c.restore()}};
+ const dind=(ats,off,tb,wr)=>{c.fillStyle=wr;c.beginPath();c.moveTo(-10,ats?-10:H+10);for(let x=-10;x<=W+24;x+=14){const q=tb+9*Math.sin((x+off)*.016)+5*Math.sin((x+off)*.041);c.lineTo(x,ats?q:H-q)}c.lineTo(W+24,ats?-10:H+10);c.fill()};
+ const lukis=t=>{const T=TAHAP[g.st],k=cv.height/H,o=g.x;c.setTransform(k,0,0,k,0,0);const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,T[2]);gr.addColorStop(.5,'#fff6f2');gr.addColorStop(1,T[2]);c.fillStyle=gr;c.fillRect(0,0,W,H);
+  c.fillStyle=T[1];c.globalAlpha=.13;for(let i=0;i<8;i++){const x=((i*190-o*.35)%(W+240)+W+240)%(W+240)-120;c.beginPath();c.ellipse(x,120+(i*97)%180,70,34,.3,0,7);c.fill()}c.globalAlpha=1;
+  const ds=T[3],lp=n=>{const a=[];for(let x=-((o)%n)-n;x<W+n;x+=n)a.push(x);return a};
+  if(ds=='cincin'){c.strokeStyle='#fff';c.globalAlpha=.75;c.lineWidth=20;lp(150).forEach(x=>{c.beginPath();c.moveTo(x,30);c.quadraticCurveTo(x+46,H/2,x,H-30);c.stroke()});c.globalAlpha=1}
+  if(ds=='gelembung'){lp(130).forEach((x,i)=>{[[0,90,44],[60,310,50],[36,196,30]].forEach(([a,y,u])=>{c.fillStyle='#ffb3ad';c.beginPath();c.arc(x+a,y,u,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(x+a,y,u*.68,3.5,4.6);c.stroke()})})}
+  if(ds=='pita'){c.fillStyle=T[1];c.globalAlpha=.45;lp(420).forEach(x=>{c.beginPath();c.ellipse(x+200,48,90,34,0,0,7);c.ellipse(x+200,H-48,90,34,0,0,7);c.fill()});c.globalAlpha=1}
+  dind(true,o,52,T[1]);dind(false,o+90,52,T[1]);c.globalAlpha=.35;dind(true,o+40,30,'#7f0d33');dind(false,o+10,30,'#7f0d33');c.globalAlpha=1;
+  if(ds=='bulu'){c.strokeStyle='#5a2436';c.lineWidth=5;c.lineCap='round';lp(54).forEach((x,i)=>{const s=tenang?0:Math.sin(t*3+x*.02)*5;c.beginPath();c.moveTo(x,46);c.quadraticCurveTo(x-6,66,x-14+s,82);c.moveTo(x+26,H-46);c.quadraticCurveTo(x+20,H-66,x+12+s,H-82);c.stroke()})}
+  if(ds=='lipat'){c.strokeStyle='#fff';c.globalAlpha=.4;c.lineWidth=7;c.lineCap='round';lp(110).forEach(x=>{c.beginPath();c.moveTo(x,34);c.quadraticCurveTo(x+34,48,x+66,34);c.moveTo(x+40,H-34);c.quadraticCurveTo(x+74,H-48,x+106,H-34);c.stroke()});c.globalAlpha=1}
+  c.strokeStyle='#47102c';c.globalAlpha=.12;c.lineWidth=3;c.setLineDash([14,16]);c.lineDashOffset=o;[156,244].forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()});c.setLineDash([]);c.globalAlpha=1;
+  g.b.forEach(b=>{const y=JL[b.l]+(tenang?0:Math.sin(t*4+b.x*.01)*4);if(b.k=='o2'){c.fillStyle='#fff';c.globalAlpha=.7;c.beginPath();c.arc(b.x,y,27,0,7);c.fill();c.globalAlpha=1;spr(G.oksi,b.x,y,44)}else{if(b.h)c.globalAlpha=.35;spr(G[b.k],b.x,y,82,b.k=='kuman'&&!tenang?t*1.2:0);c.globalAlpha=1}});
+  if(g.gt){const x=g.gt.x,w=176;c.fillStyle='#a31545';c.beginPath();c.roundRect(x,18,w,H-36,22);c.fill();c.fillStyle='#7f0d33';c.fillRect(x+w-16,40,16,H-80);g.gt.o.forEach((n,i)=>{c.fillStyle=g.gt.lw&&n==g.gt.bn?'#d8f5ea':'#fff';c.beginPath();c.roundRect(x+10,JL[i]-35,w-20,70,20);c.fill();teks(n,x+w/2,JL[i]+2,25)})}
+  const px=W<560?90:130;if(!(g.keb&&Math.floor(g.keb*9)%2)){c.fillStyle='#47102c';c.globalAlpha=.14;c.beginPath();c.ellipse(px,g.y+36,32,6,0,0,7);c.fill();c.globalAlpha=1;spr(G.oksi,px,g.y+(tenang?0:Math.sin(t*9)*3),92,(JL[g.j]-g.y)*.004)}
+  const ps=g.gt&&!g.gt.lw?`Setelah ${T[0].toLowerCase()}, udara ke mana?`:g.pt>0?g.ps:'';if(ps){let u=W<560?19:21;c.font=`700 ${u}px Andika,sans-serif`;while(c.measureText(ps).width>W-44&&u>12){u--;c.font=`700 ${u}px Andika,sans-serif`}const w=c.measureText(ps).width+34;c.fillStyle='#47102c';c.beginPath();c.roundRect(W/2-w/2,8,w,38,19);c.fill();teks(ps,W/2,28,u,'#fff')}};
+ g=baru();hud();g.on=false;const ro=new ResizeObserver(pas);ro.observe(cv);bersih.push(()=>ro.disconnect());pas();cv._g=()=>g;
+ const d=document.createElement('div');d.className='tutup';d.innerHTML=`<div>${sv(OKSI,'0 0 100 80','width="110" height="88" style="margin:auto"')}<h3 style="font-size:26px">Halo, aku Oksi!</h3><p>Aku molekul oksigen. Antar aku dari hidung sampai alveolus. Hindari debu, kuman, dan asap. Di setiap gerbang, pilih organ yang dilewati udara berikutnya.</p><button class="utama" type="button">Mulai lari</button></div>`;ar.append(d);$('.utama',d).onclick=()=>{d.remove();g=baru();hud();pesan('Hidung: rambut hidung menyaring debu.',3)};
+ ulang((dt,t)=>{if(g.on&&!jeda)maju(dt);lukis(t)})}};
+
+/* ---------- G03 Pasang organ ---------- */
+const SPOT=[['Hidung',-34,128,186,214],['Faring',474,190,310,268],['Laring',-34,322,292,358],['Trakea',474,330,302,425],['Bronkus',-34,432,262,530],['Bronkiolus',474,424,398,574],['Paru-paru',-34,560,160,610],['Alveolus',474,672,526,622],['Diafragma',-34,690,140,712]];
+HAL.pasang={isi:()=>`<div class="hal"><h2>Pasang organ</h2><div class="tubuh2"><div class="gambar"><svg viewBox="-44 20 688 740" role="group" aria-label="Tubuh dengan sembilan tempat nama">${TUBUH}${SPOT.map(([n,x,y,tx,ty])=>`<path class="gl" d="M${x<200?x+150:x} ${y+22}L${tx} ${ty}"/><circle cx="${tx}" cy="${ty}" r="6" fill="#ffce3a" stroke="#47102c" stroke-width="2"/><g class="sl" data-slot="${n}" role="button" tabindex="0" aria-label="Tempat nama organ"><rect class="kena" x="${x-8}" y="${y-22}" width="176" height="88"/><rect x="${x}" y="${y}" width="150" height="44" rx="14"/><text x="${x+75}" y="${y+30}" text-anchor="middle" font-size="24">?</text></g>`).join('')}</svg></div>
+<div class="panel tugas" style="position:sticky;top:12px"><h3 style="margin-bottom:10px">Seret nama ke tempatnya</h3><div class="nampan">${acak(SPOT.map(s=>s[0])).map(n=>`<button class="chip" data-chip="${n}" type="button">${n}</button>`).join('')}</div><div class="umpan" id="u"></div><p id="sk" style="margin-top:12px;font-weight:700">Terpasang 0 dari 9. Salah 0 kali.</p><button type="button" data-ke="pasang">Ulangi</button></div></div></div>`,
+mulai(r){let n=0,sl=0;const PET={Hidung:'Cari bagian paling luar, tempat udara masuk.',Faring:'Letaknya di belakang hidung dan mulut.',Laring:'Letaknya tepat di atas trakea, tempat pita suara.',Trakea:'Bentuknya pipa bercincin di leher sampai dada.',Bronkus:'Dua cabang besar setelah trakea.',Bronkiolus:'Cabang kecil seperti ranting di dalam paru-paru.','Paru-paru':'Organ besar di rongga dada.',Alveolus:'Bentuknya gelembung. Lihat lingkaran pembesar.',Diafragma:'Otot lebar di bawah paru-paru.'};
+ seret(r,(c,s)=>{if(s.classList.contains('ok'))return;const a=c.dataset.chip;if(a==s.dataset.slot){n++;$('text',s).textContent=a;s.classList.add('ok');c.classList.add('pakai');umpan($('#u',r),true,FUNGSI[a=='Paru-paru'?'paru':a.toLowerCase()][1])}else{sl++;goyang(s);umpan($('#u',r),false,`${a} bukan di situ. ${PET[a]}`)}
+ $('#sk',r).textContent=`Terpasang ${n} dari 9. Salah ${sl} kali.`;if(n==9){const b=sl<2?3:sl<5?2:1;nilaiGame('pasang',b);bMenang();setTimeout(()=>S.hal=='pasang'&&akhir($('.gambar',r),'Semua organ terpasang!',b,sl?`Kamu salah ${sl} kali. Bisa lebih baik lagi?`:'Tanpa salah sama sekali. Luar biasa!','Main lagi',()=>ke('pasang')),700)}})}};
+
+/* ---------- G04 Penjaga alveolus ---------- */
+const FASE=[['duduk','Istirahat',5,4.2],['jalan','Berjalan',7,3],['lari','Berlari',9,2.1]];
+HAL.alveolus={isi:()=>`<div class="hal" style="gap:12px;padding-top:14px"><div class="hud"><h2 style="font-size:28px">Penjaga alveolus</h2><span id="fa"></span><span id="sk" style="margin-left:auto"></span></div><div class="arena" id="ar"><svg id="ps" viewBox="0 0 800 400" overflow="visible" style="overflow:visible;width:100%;height:auto;max-height:56vh;margin:auto" role="img" aria-label="Alveolus di kiri, kapiler darah di kanan"><defs><linearGradient id="dg" x2="0" y2="1"><stop offset="0" stop-color="#8b3f86"/><stop offset="1" stop-color="#e5263f"/></linearGradient></defs>
+<path d="M-900-20H300C390 60 390 340 300 420H-900z" fill="#fff6f2" stroke="#d9557a" stroke-width="12"/><g fill="none" stroke="#ffd0c8" stroke-width="7"><circle cx="60" cy="70" r="46"/><circle cx="40" cy="320" r="70"/><circle cx="250" cy="340" r="34"/></g><path d="M1700-20H500C410 60 410 340 500 420H1700z" fill="url(#dg)"/><g id="sl"></g>
+<svg x="324" y="206" width="152" height="184" viewBox="0 0 200 240" id="an"></svg><g font-family="Grandstander,sans-serif" font-weight="800" font-size="34"><text x="222" y="64" text-anchor="middle" fill="#47102c">Alveolus</text><text x="588" y="64" text-anchor="middle" fill="#fff">Darah</text></g>
+<rect x="320" y="20" width="160" height="16" rx="8" fill="#fff"/><rect id="wt" x="320" y="20" width="160" height="16" rx="8" fill="#a31545"/><svg id="ml" x="330" y="50" width="140" height="112" viewBox="0 0 100 80" overflow="visible"></svg><rect x="302" y="166" width="196" height="34" rx="17" fill="#fff"/><text id="nm" x="400" y="190" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="24" fill="#47102c"></text></svg></div>
+<div class="kendali"><button type="button" id="ki" class="utama" style="background:#50304c">Ke alveolus</button><button type="button" id="ka" class="utama">Ke darah</button></div><div class="umpan" id="u" style="margin:0"></div></div>`,
+mulai(r){let f=0,i=0,ben=0,o2=false,w=0,on=false,kunci=false;const JML=FASE.reduce((a,x)=>a+x[2],0),ml=$('#ml',r),sl=$('#sl',r),ar=$('#ar',r);
+ sl.innerHTML=Array.from({length:7},(_,k)=>`<ellipse cx="${560+(k*83)%220}" cy="0" rx="34" ry="21" fill="#ff8d93" opacity=".8"/>`).join('');const es=[...sl.children];
+ const kab=()=>{$('#fa',r).textContent='Tubuh: '+FASE[f][1].toLowerCase();$('#sk',r).textContent=`Tepat ${ben} dari ${JML}`;$('#an',r).innerHTML=ANAK(FASE[f][0])};
+ let br=[];const datang=()=>{if(!br.length)br=acak([1,1,1,0,0,0]);o2=!!br.pop();ml.innerHTML=o2?OKSI:KARBO;$('#nm',r).textContent=o2?'O₂ oksigen':'CO₂ karbon dioksida';$('#nm',r).setAttribute('font-size',o2?24:19);ml.setAttribute('x',330);w=1;kunci=false};
+ const lanjut=()=>{if(S.hal!='alveolus')return;i++;if(i>=FASE[f][2]){f++;i=0;if(f>=FASE.length){f=2;on=false;const n=ben>=18?3:ben>=13?2:1;nilaiGame('alveolus',n);bMenang();akhir(ar,'Tubuh kembali tenang',n,`Kamu mengantar ${ben} dari ${JML} molekul dengan tepat. Saat berlari, tubuh memakai lebih banyak oksigen, jadi napas dan pertukaran gas harus lebih cepat.`,'Main lagi',awal);return}kab();const u=$('#u',r);u.className='umpan';u.textContent=f==1?'Sekarang tubuh berjalan. Napas mulai lebih cepat!':'Sekarang tubuh berlari. Napas makin cepat!'}datang()};
+ const jwb=v=>{if(!on||kunci)return;kunci=true;const ok=v==o2,u=$('#u',r);if(ok){ben++;bBenar()}else bSalah();u.className='umpan '+(ok?'ya':'tidak');u.textContent=(ok?'Tepat. ':v===null?'Terlambat. ':'Terbalik. ')+(o2?'Oksigen dibutuhkan tubuh, jadi berpindah ke darah.':'Karbon dioksida harus dibuang, jadi berpindah ke alveolus.');kab();ml._t=o2?1:-1;setTimeout(()=>{ml._t=0;lanjut()},ok?620:1300)};
+ $('#ki',r).onclick=()=>jwb(false);$('#ka',r).onclick=()=>jwb(true);tombolKeys(e=>{if(e.key=='ArrowLeft')jwb(false);if(e.key=='ArrowRight')jwb(true)});
+ const awal=()=>{f=i=ben=0;br=[];on=true;$('#u',r).className='umpan';$('#u',r).textContent='';kab();datang()};kab();ml.innerHTML=OKSI;r._a=()=>({o2,on,kunci});
+ const d=document.createElement('div');d.className='tutup';d.innerHTML=`<div><h3 style="font-size:26px">Atur lalu lintas gas</h3><p><b>Oksigen</b> kirim ke darah di kanan. <b>Karbon dioksida</b> kirim ke alveolus di kiri. Pakai tombol di layar atau panah kiri dan kanan.</p><button class="utama" type="button">Mulai jaga</button></div>`;ar.append(d);$('.utama',d).onclick=()=>{d.remove();awal()};
+ ulang((dt,t)=>{es.forEach((e,k)=>e.setAttribute('cy',(tenang?k*62:(t*(40+f*45)+k*66)%470)-34));if(ml._t)ml.setAttribute('x',+ml.getAttribute('x')+ml._t*dt*620);if(on&&!kunci){w-=dt/FASE[f][3];$('#wt',r).setAttribute('width',Math.max(0,160*w));if(w<=0)jwb(null)}if(!tenang){const q=$('.paru',r);if(q)q.style.transform=`scale(${1+.1*Math.sin(t*(2+f*2.4))})`}})}};
+
+/* ---------- G05 Duel napas ---------- */
+const BANK=[['Udara umumnya masuk ke tubuh melalui apa?','Hidung','Bronkus','Alveolus'],['Di mana oksigen dan karbon dioksida bertukar?','Alveolus','Laring','Hidung'],['Otot di bawah paru-paru yang membantu kita bernapas?','Diafragma','Faring','Lambung'],['Gas apa yang dibutuhkan tubuh dari udara?','Oksigen','Asap','Karbon dioksida'],['Gas sisa yang kita keluarkan saat mengembuskan napas?','Karbon dioksida','Oksigen','Debu'],['Menarik napas disebut apa?','Inspirasi','Ekspirasi','Difusi'],['Mengembuskan napas disebut apa?','Ekspirasi','Inspirasi','Difusi'],['Apa nama dua cabang trakea?','Bronkus','Faring','Kapiler'],['Di organ mana pita suara berada?','Laring','Hidung','Alveolus'],['Saat inspirasi, rongga dada menjadi?','Membesar','Mengecil','Tetap'],['Saat ekspirasi, udara bergerak ke mana?','Keluar','Masuk','Diam'],['Apa yang menyaring debu di hidung?','Rambut hidung','Pita suara','Diafragma'],['Setelah berlari, napas kita menjadi?','Lebih cepat','Lebih lambat','Berhenti'],['Cabang kecil dari bronkus disebut?','Bronkiolus','Laring','Trakea'],['Gangguan yang membuat saluran napas menyempit?','Asma','Sakit gigi','Rabun'],['Bagian yang diperkuat cincin tulang rawan?','Trakea','Alveolus','Diafragma']];
+HAL.duel={isi:()=>`<div class="hal" style="gap:14px;padding-top:14px"><div class="hud"><h2 style="font-size:28px">Duel napas</h2><span id="no" style="margin-left:auto"></span></div><div class="arena" id="ar" style="background:none;overflow:visible;display:grid;gap:14px"><div class="soal" id="so" aria-live="polite"></div><div class="duel">${['a','b'].map((k,i)=>`<section class="tim ${k}" id="t${k}"><h3>${i?'Tim Koral':'Tim Biru'}: <span class="n">0</span></h3><svg viewBox="0 0 200 190"><g class="pr">${i?PARU():PARU('#17c3dc','#0a96b0')}</g></svg><div class="pilihan"></div></section>`).join('')}</div><div class="baris" style="justify-content:center;min-height:50px"><p id="kt" style="margin:0;font-weight:700" role="status"></p><button class="utama" id="lj" type="button" hidden>Soal berikutnya</button></div></div><p style="font-size:16px;margin:0">Keyboard: Tim Biru memakai A, S, D. Tim Koral memakai J, K, L.</p></div>`,
+mulai(r){let Q,i,n,ku,sls;const T={a:$('#ta',r),b:$('#tb',r)},ar=$('#ar',r);
+ const paru=k=>{const s=.52+.096*n[k];$('.pr',T[k]).setAttribute('transform',`translate(${100-100*s} ${30-30*s}) scale(${s})`);$('.n',T[k]).textContent=n[k]};
+ const soal=()=>{if(i>=Q.length){Q=acak(BANK);i=0}const q=Q[i];ku={};sls=false;$('#lj',r).hidden=true;$('#kt',r).textContent='';$('#so',r).textContent=q[0];$('#no',r).textContent='Balapan sampai 5 poin';const o=acak(q.slice(1));for(const k in T){T[k].classList.remove('kunci');$('.pilihan',T[k]).innerHTML=o.map(x=>`<button type="button" data-v="${x}">${x}</button>`).join('');$$('button',T[k]).forEach(b=>b.onclick=()=>jwb(k,b))}};
+ const buka=()=>{for(const k in T)$$('.pilihan button',T[k]).forEach(b=>{b.disabled=true;if(b.dataset.v==Q[i][1])b.classList.add('ok')});sls=true;$('#lj',r).hidden=false;$('#lj',r).focus({preventScroll:true})};
+ const jwb=(k,b)=>{if(sls||ku[k]||!b)return;const nm=k=='a'?'Tim Biru':'Tim Koral';if(b.dataset.v==Q[i][1]){n[k]++;paru(k);bBenar();$('#kt',r).textContent=`${nm} benar! Paru-parunya makin mengembang.`;buka();if(n[k]>=5){nilaiGame('duel',3);bMenang();$('#lj',r).hidden=true;akhir(ar,`${nm} menang!`,3,`Skor akhir ${n.a} lawan ${n.b}. Kedua tim sudah berlatih keras.`,'Duel lagi',awal)}}
+  else{ku[k]=1;b.classList.add('no');T[k].classList.add('kunci');$$('.pilihan button',T[k]).forEach(x=>x.disabled=true);bSalah();if(ku.a&&ku.b){$('#kt',r).textContent=`Jawabannya: ${Q[i][1]}.`;buka()}else $('#kt',r).textContent=`${nm} belum tepat. Kesempatan untuk tim lawan!`}};
+ $('#lj',r).onclick=()=>{i++;soal()};tombolKeys(e=>{const a='asd'.indexOf(e.key.toLowerCase()),b='jkl'.indexOf(e.key.toLowerCase());if(a>=0)jwb('a',$$('.pilihan button',T.a)[a]);if(b>=0)jwb('b',$$('.pilihan button',T.b)[b])});
+ const awal=()=>{Q=acak(BANK);i=0;n={a:0,b:0};paru('a');paru('b');soal()};awal()}};
+
+/* ---------- H12 sampai H14 Kuis ---------- */
+const KUIS=[{t:'pg',s:'Organ tempat pertukaran oksigen dan karbon dioksida berlangsung adalah\u00a0....',o:['Hidung','Alveolus','Laring','Trakea'],k:'Alveolus',y:'Benar! Pertukaran gas berlangsung di alveolus.',n:'Ingat, alveolus merupakan gelembung kecil di paru-paru.',m:'jalur'},
+{t:'pg',s:'Saat inspirasi, diafragma\u00a0....',o:['relaksasi dan melengkung ke atas','berkontraksi dan mendatar','tidak bergerak','menutup saluran udara'],k:'berkontraksi dan mendatar',y:'Benar! Diafragma berkontraksi dan mendatar sehingga rongga dada membesar.',n:'Bandingkan lagi gambar inspirasi dan ekspirasi.',m:'napas'},
+{t:'bs',s:'Rambut hidung dan lendir membantu menyaring debu dari udara yang masuk.',o:['Benar','Salah'],k:'Benar',y:'Tepat! Hidung membantu menyaring kotoran.',n:'Perhatikan lagi tugas hidung.',m:'atas'},
+{t:'bs',s:'Saat ekspirasi, rongga dada membesar sehingga udara masuk ke paru-paru.',o:['Benar','Salah'],k:'Salah',y:'Tepat, pernyataan itu salah. Saat ekspirasi rongga dada mengecil dan udara keluar.',n:'Ingat perbedaan arah udara saat inspirasi dan ekspirasi.',m:'napas'},
+{t:'dw',s:'Lengkapi jalur udara.',p:'hidung → faring → laring → [trakea] → bronkus → bronkiolus → [alveolus]',y:'Urutan jalur udara sudah benar.',n:'Ikuti jalur dari tenggorokan menuju cabang paru-paru.',m:'bawah'},
+{t:'dw',s:'Lengkapi kalimatnya.',p:'Menarik napas disebut [inspirasi]; mengembuskan napas disebut [ekspirasi].',y:'Benar! Inspirasi berarti menarik napas dan ekspirasi berarti mengembuskan napas.',n:'Amati kembali gambar inspirasi dan ekspirasi.',m:'napas'}];
+HAL.kuis={isi:()=>`<div class="hal" style="max-width:900px"><div class="hud"><h2>Kuis</h2><span id="kn" style="margin-left:auto"></span></div><div class="lintas" id="kl"></div><div class="panel" id="kb"></div></div>`,
+mulai(r){const b=$('#kb',r);let beres,gagal;
+ const lukis=()=>{const K=S.kuis;simpan();$('#kl',r).innerHTML=KUIS.map((_,j)=>`<i class="${K.benar[j]?'lewat':j==K.i?'kini':''}">Soal ${j+1}</i>`).join('');
+ if(K.i>=KUIS.length){const n=nilaiKuis();$('#kn',r).textContent='';b.innerHTML=`<div style="text-align:center"><h3 style="font-size:30px">Skormu ${n} dari 6</h3><div class="btg">${KUIS.map((_,j)=>BTG(K.pertama[j],34)).join('')}</div><p style="margin-inline:auto">${n==6?'Sempurna! Kamu siap menjelaskan sistem pernapasan kepada temanmu.':`Skor dihitung dari jawaban pertama. ${6-n} soal lainnya sudah kamu perbaiki.`}</p><div class="baris" style="justify-content:center"><button class="utama" type="button" data-ke="refleksi">Tulis refleksi</button><button type="button" id="ul" style="background:var(--muda)">Ulangi kuis</button></div></div>`;$('#ul',b).onclick=()=>{S.kuis={i:0,pertama:{},benar:{}};lukisBintang();lukis()};return}
+ const q=KUIS[K.i];$('#kn',r).textContent=`Soal ${K.i+1} dari 6`;
+ b.innerHTML=`<p class="baca" style="font:700 21px/1.4 Andika,sans-serif">${q.s}</p>${q.t=='dw'?`<div class="nampan" style="margin:10px 0 16px">${acak([...q.p.matchAll(/\[(.+?)\]/g)].map(m=>m[1])).map(w=>`<button class="chip" type="button" data-chip="${w}">${w}</button>`).join('')}</div><p style="font-size:19px;line-height:3">${q.p.replace(/\[(.+?)\]/g,'<span class="slot" data-slot="$1" role="button" tabindex="0" aria-label="Isian">?</span>')}</p>`:`<div class="pilihan">${(q.t=='pg'?acak(q.o):q.o).map(o=>`<button type="button" data-v="${o}">${o}</button>`).join('')}</div>`}<div class="umpan" id="u"></div><div class="baris" id="kt" style="margin-top:14px"></div>`;
+ const u=$('#u',b),catat=ok=>{if(!(K.i in K.pertama)){K.pertama[K.i]=ok;lukisBintang()}simpan()};
+ beres=()=>{K.benar[K.i]=true;catat(true);umpan(u,true,q.y);$('#kt',b).innerHTML=`<button class="utama" type="button">${K.i<5?'Soal berikutnya':'Lihat skor'}</button>`;$('#kt button',b).onclick=()=>{K.i++;lukis()}};
+ gagal=()=>{catat(false);umpan(u,false,q.n+' Coba lagi, ya.');$('#kt',b).innerHTML=`<button type="button" data-ke="${q.m}" style="background:var(--aqua2)">Pelajari lagi materinya</button>`};
+ $$('[data-v]',b).forEach(x=>x.onclick=()=>{if(x.dataset.v==q.k){$$('[data-v]',b).forEach(y=>y.disabled=true);x.classList.add('ok');beres()}else{x.classList.add('no');x.disabled=true;gagal()}})};
+ seret(b,(c,s)=>{if(s.classList.contains('ok'))return;if(c.dataset.chip==s.dataset.slot){s.textContent=c.dataset.chip;s.classList.add('ok');c.classList.add('pakai');$$('.slot.ok',b).length==2?beres():bAmbil()}else{goyang(s);gagal()}});lukis()}};
+
+/* ---------- H15 Refleksi ---------- */
+HAL.refleksi={isi:()=>`<div class="hal"><h2>Refleksi</h2><div class="dua"><div class="panel" style="display:grid;gap:14px">${[['a','Apa hal baru yang kamu pelajari tentang pernapasan?'],['b','Mengapa napas dapat menjadi lebih cepat setelah bergerak?'],['c','Sebutkan dua kebiasaan untuk menjaga kesehatan organ pernapasan.']].map(([k,t])=>`<div><label class="baca" for="r${k}" style="font-weight:700;display:block;margin-bottom:6px">${t}</label><textarea id="r${k}"></textarea></div>`).join('')}</div>
+<div style="display:grid;gap:16px"><div class="panel tugas"><h3>Boleh ditulis, boleh diceritakan</h3><p style="margin-top:8px">Sampaikan jawabanmu kepada guru atau teman sebangku. Tulisanmu hanya tersimpan di perangkat ini.</p><button class="utama" id="sl" type="button">Salin catatan belajarku</button><p id="si" style="margin-top:12px">Berisi nama, bintang, skor kuis, hasil hitung napas, dan refleksi. Tempelkan di pesan untuk gurumu.</p></div><div class="gambar"><svg viewBox="0 0 360 200" aria-hidden="true"><rect y="164" width="360" height="40" fill="#f0665c"/><svg x="30" y="30" width="170" height="136" viewBox="0 0 100 80">${OKSI}</svg><svg x="200" y="52" width="140" height="112" viewBox="0 0 100 80">${KARBO}</svg></svg></div></div></div></div>`,
+mulai(r){for(const k of 'abc'){const e=$('#r'+k,r);e.value=S.ref[k];e.oninput=()=>{S.ref[k]=e.value;simpan()}}
+ $('#sl',r).onclick=()=>{const t=`Catatan belajar: Petualangan Udara\nNama: ${S.nama||'-'}\nBintang: ${jumlah()} dari ${TOTAL}\nSkor kuis: ${nilaiKuis()} dari 6\nNapas per menit saat istirahat: ${S.obs.a||'-'}\nNapas per menit setelah bergerak: ${S.obs.b||'-'}\nAlasan perubahan: ${S.obs.c||'-'}\n1. Hal baru: ${S.ref.a||'-'}\n2. Mengapa napas lebih cepat: ${S.ref.b||'-'}\n3. Dua kebiasaan: ${S.ref.c||'-'}`;
+  const gg=()=>$('#si',r).innerHTML='Tidak bisa menyalin otomatis. Pilih teks ini lalu salin:<textarea readonly style="margin-top:8px;min-height:170px" id="sx"></textarea>';try{navigator.clipboard.writeText(t).then(()=>kabar('Catatan sudah disalin.'),()=>{gg();$('#sx',r).value=t})}catch(e){gg();$('#sx',r).value=t}}}};
+
+/* ---------- H16 Referensi ---------- */
+HAL.referensi={isi:()=>`<div class="hal"><h2>Referensi</h2><div class="dua"><div class="panel baca"><h3>Rujukan materi</h3><p style="margin-top:10px">Ghaniem, A. F., Rasa, A. A., Oktora, A. H., dan Yasella, M. (2021). <i>Ilmu Pengetahuan Alam dan Sosial untuk SD Kelas V</i>. Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi. Bab 5 Topik A, mulai halaman 130.</p><p>Damayanti, S. Storyboard MPI <i>Petualangan Udara: Mengenal Sistem Pernapasan Manusia</i>. SD Muhammadiyah 1 GKB Gresik.</p></div>
+<div class="panel"><h3>Gambar, bunyi, dan huruf</h3><p style="margin-top:10px">Semua gambar, animasi, dan bunyi dibuat khusus untuk MPI ini.</p><p>Huruf Andika (SIL International) dan Grandstander, berlisensi SIL Open Font License.</p></div></div></div>`};
+
+/* ---------- H17 Selesai ---------- */
+HAL.selesai={isi:()=>{const n=jumlah();return`<div class="koral"><div class="hal" style="max-width:900px"><div class="piagam"><h2>Piagam penjelajah udara</h2><p>Diberikan kepada</p><input type="text" id="nm" aria-label="Nama kamu" placeholder="Tulis namamu" maxlength="40" autocomplete="off" style="max-width:440px;text-align:center;font:800 28px Grandstander,sans-serif;border-width:0 0 3px;border-radius:0">
+<p class="baca" style="font-size:19px">${n>=TOTAL*.8?'Hebat! Kamu telah menuntaskan Petualangan Udara.':n?'Bagus! Kamu sedang menjelajah. Masih ada bintang yang bisa dikumpulkan.':'Petualanganmu baru dimulai. Kumpulkan bintang pertamamu!'}</p><div class="baris" style="justify-content:center;font:800 30px Grandstander,sans-serif">${BTG(true,44)} ${n} dari ${TOTAL} bintang</div>
+<div class="medali">${GAME.map(k=>`<div class="${S.game[k]?'':'belum'}"><span style="background:var(--koral2);border-radius:50%;padding:14px;display:block;width:92px;height:92px;display:grid;place-items:center;border:5px solid ${S.game[k]?'#ffce3a':'#ead2cb'}">${MED[k]}</span><b>${GM[k][0]}</b>${S.game[k]?`${S.game[k]} bintang`:'Belum dimainkan'}</div>`).join('')}</div>
+<p class="baca">Jaga kesehatan pernapasanmu: hindari asap rokok, kurangi paparan debu, jaga kebersihan lingkungan, dan beraktivitas fisik secara teratur.</p></div>
+<div class="baris" style="justify-content:center"><button class="utama" data-ke="menu" type="button">Kembali ke menu</button><button data-ke="materi" type="button">Ulangi materi</button><button data-ke="cover" type="button">Ke sampul</button></div></div></div>`},
+mulai(r){const e=$('#nm',r);e.value=S.nama;e.oninput=()=>{S.nama=e.value;simpan()}}};
+
+/* ---------- Mulai: pulihkan kemajuan di perangkat ini ---------- */
+{const buka=d=>{let t=d&&d.hal?d:null;if(!t)try{t=JSON.parse(localStorage.getItem('petualangan-udara'))}catch(e){}if(t&&typeof t=='object')S={...KOSONG(),...t};lukisBunyi();const h=(d&&d.hal)||location.hash.slice(1);ke(HAL[h]?h:'cover',true)};
+ window.claude?.hot?.snapshot?.(()=>S);window.claude?.hot?.ready?window.claude.hot.ready(buka):buka(window.claude?.hot?.data);
+ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(HAL[h]&&h!=S.hal)ke(h)})}
+}
+</script>
+</body></html>
